@@ -1,0 +1,11 @@
+name = "zhezhe-votes"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://kevincheng6.github.io,http://localhost:8000,http://127.0.0.1:8000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zhezhe-votes"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

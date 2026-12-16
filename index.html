@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>哲哲雞排警報看板 — 台股5萬點大對決</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper-cream: #faf3e0;
+      --paper-warm: #fffdf7;
+      --paper-kraft: #f1e4c3;
+      --paper-kraft-deep: #e6d4a7;
+      --ink-black: #18120c;
+      --ink-muted: #57493a;
+      --print-red: #e11d2a;
+      --print-red-dark: #a60f19;
+      --scallion-green: #16a34a;
+      --scallion-green-dark: #0f7a36;
+      --sign-yellow: #ffd426;
+      --sign-yellow-soft: #fff2a6;
+      --hard-shadow: 4px 4px 0 #18120c;
+      --hard-shadow-sm: 2px 2px 0 #18120c;
+      --scale-tilt: -15.7deg;
+      --cutlet-scale: 0.995;
+      --font-display: "Anton", "Impact", "Arial Black", "Noto Sans TC", sans-serif;
+      --font-zh: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper-cream);
+      color: var(--ink-black);
+      font-family: var(--font-zh);
+      line-height: 1.3;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle vintage print halftone dots + faint -8deg quote watermark */
+    .paper-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: clip;
+      background-image:
+        radial-gradient(rgba(24, 18, 12, 0.055) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255, 253, 247, 0.45), rgba(241, 228, 195, 0.35));
+      background-size: 16px 16px, 100% 100%;
+    }
+
+    .quote-watermark {
+      position: absolute;
+      inset: -35%;
+      transform: rotate(-8deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 1.8rem;
+      opacity: 0.065;
+      user-select: none;
+    }
+
+    .watermark-row {
+      white-space: nowrap;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #523b26;
+    }
+
+    .watermark-row:nth-child(even) {
+      transform: translateX(-14%);
+      color: #a60f19;
+    }
+
+    /* Single-page non-scrolling desktop grid shell (100dvb) */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto;
+      grid-template-areas:
+        "header"
+        "stale"
+        "main"
+        "footer";
+      inline-size: 100%;
+      min-block-size: 100dvb;
+    }
+
+    @media (min-width: 1024px) and (min-height: 660px) {
+      .app-shell {
+        block-size: 100dvb;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        overflow: clip;
+      }
+    }
+
+    /* 1. Ultra-clean single-row Newspaper Extra Header */
+    .news-header {
+      grid-area: header;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem 0.75rem;
+      padding: 0.4rem 0.85rem;
+      background: var(--paper-warm);
+      border-block-end: 3px solid var(--ink-black);
+    }
+
+    .header-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    .live-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.14rem 0.5rem;
+      background: var(--print-red);
+      color: #fff;
+      border: 2.5px solid var(--ink-black);
+      border-radius: 999px;
+      box-shadow: var(--hard-shadow-sm);
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: #fff2a6;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .live-dot {
+        animation: live-pulse 1.8s ease-in-out infinite;
+      }
+    }
+
+    @keyframes live-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .main-title {
+      margin: 0;
+      font-size: clamp(1.05rem, 1.55vw + 0.3rem, 1.55rem);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      color: var(--ink-black);
+      line-height: 1.15;
+    }
+
+    .title-50k {
+      display: inline-block;
+      padding: 0.02rem 0.36rem;
+      margin-inline: 0.08rem;
+      background: var(--sign-yellow);
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 2px 2px 0 var(--ink-black);
+      color: var(--ink-black);
+    }
+
+    .title-red {
+      color: var(--print-red);
+    }
+
+    .issue-tag {
+      padding: 0.18rem 0.6rem;
+      background: var(--paper-kraft);
+      border: 2.5px solid var(--ink-black);
+      border-radius: 6px;
+      box-shadow: var(--hard-shadow-sm);
+      font-size: 0.76rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .issue-tag[data-closed="true"] {
+      background: var(--sign-yellow);
+    }
+
+    /* Optional Stale Cache Warning Banner */
+    .stale-banner {
+      grid-area: stale;
+      padding: 0.25rem 0.85rem;
+      background: var(--sign-yellow);
+      border-block-end: 2.5px solid var(--ink-black);
+      color: var(--ink-black);
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .stale-banner[hidden] {
+      display: none;
+    }
+
+    /* Main Workspace Grid */
+    .board-main {
+      grid-area: main;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(220px, 1fr) auto;
+      gap: 0.5rem;
+      padding: 0.5rem 0.85rem;
+      min-inline-size: 0;
+      min-block-size: 0;
+    }
+
+    .comic-card {
+      background: var(--paper-warm);
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: var(--hard-shadow);
+      min-inline-size: 0;
+      min-block-size: 0;
+    }
+
+    /* 2. Upper 3-Column HUD Row */
+    .hud-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.55rem;
+      min-inline-size: 0;
+    }
+
+    @media (min-width: 960px) {
+      .hud-row {
+        grid-template-columns: minmax(390px, 1.65fr) minmax(240px, 0.95fr) minmax(170px, 0.65fr);
+      }
+    }
+
+    /* Left Wide Panel: Dynamic Balance Scale of Fate */
+    .scale-card {
+      container: scale-card / inline-size;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.28rem;
+      padding: 0.42rem 0.65rem;
+      background: linear-gradient(90deg, rgba(225, 29, 42, 0.08) 0%, var(--paper-warm) 50%, rgba(255, 212, 38, 0.16) 100%);
+    }
+
+    .scale-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .scale-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1rem 0.48rem;
+      background: var(--paper-cream);
+      border: 2px solid var(--ink-black);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .mode-badge {
+      padding: 0.1rem 0.5rem;
+      border: 2px solid var(--ink-black);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--paper-kraft);
+      white-space: nowrap;
+    }
+
+    .mode-badge[data-mode="history"] {
+      background: #dbeafe;
+    }
+
+    .mode-badge[data-mode="forecast"] {
+      background: var(--sign-yellow);
+    }
+
+    .scale-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(135px, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 0.35rem;
+      min-inline-size: 0;
+    }
+
+    .prob-side {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      min-inline-size: 0;
+    }
+
+    .prob-side--right {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .prob-side-label {
+      font-size: clamp(0.75rem, 2.2cqi, 0.88rem);
+      font-weight: 900;
+      color: var(--ink-black);
+      white-space: nowrap;
+    }
+
+    .prob-big-num {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 4.6cqi + 0.35dvb, 2.35rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.96;
+    }
+
+    .prob-big-num--cutlet {
+      color: var(--print-red);
+      text-shadow: 2px 2px 0 rgba(24, 18, 12, 0.16);
+    }
+
+    .prob-big-num--target {
+      color: var(--ink-black);
+    }
+
+    .comic-sticker {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.08rem 0.42rem;
+      border: 2px solid var(--ink-black);
+      border-radius: 5px;
+      box-shadow: 2px 2px 0 var(--ink-black);
+      font-size: 0.68rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .comic-sticker--warn {
+      background: var(--sign-yellow);
+      color: var(--ink-black);
+      transform: rotate(-3deg);
+    }
+
+    .comic-sticker--miracle {
+      align-self: flex-end;
+      background: var(--ink-black);
+      color: var(--sign-yellow);
+    }
+
+    .scale-svg-wrap {
+      display: grid;
+      place-items: center;
+      min-inline-size: 0;
+    }
+
+    .scale-svg {
+      inline-size: 100%;
+      max-inline-size: 228px;
+      block-size: auto;
+      max-block-size: 118px;
+      display: block;
+      overflow: visible;
+    }
+
+    #scaleBeamGroup,
+    #leftPanGroup,
+    #rightPanGroup {
+      transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #scaleBeamGroup,
+      #leftPanGroup,
+      #rightPanGroup {
+        transition: none;
+      }
+    }
+
+    #scaleBeamGroup {
+      transform-box: view-box;
+      transform-origin: 110px 26px;
+      transform: rotate(var(--scale-tilt));
+    }
+
+    #leftPanGroup {
+      transform-box: view-box;
+      transform-origin: 36px 26px;
+      transform: rotate(calc(-1 * var(--scale-tilt)));
+    }
+
+    #rightPanGroup {
+      transform-box: view-box;
+      transform-origin: 184px 26px;
+      transform: rotate(calc(-1 * var(--scale-tilt)));
+    }
+
+    /* Native <progress> dual-ratio meter per modern-web-guidance */
+    progress.balance-meter {
+      appearance: none;
+      border: 2px solid var(--ink-black);
+      overflow: clip;
+      display: block;
+      inline-size: 100%;
+      block-size: 11px;
+      border-radius: 999px;
+      background: var(--sign-yellow);
+    }
+
+    progress.balance-meter::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    progress.balance-meter::-webkit-progress-value {
+      background: var(--print-red);
+      transition: inline-size 0.3s ease;
+    }
+
+    progress.balance-meter::-moz-progress-bar {
+      background: var(--print-red);
+      transition: inline-size 0.3s ease;
+    }
+
+    /* Middle Panel: Night-Market Menu Order Slip 2x2 */
+    .menu-card {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      background: var(--paper-kraft);
+      overflow: clip;
+    }
+
+    .menu-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0.34rem 0.55rem;
+      border-inline-end: 1.5px solid rgba(24, 18, 12, 0.35);
+      border-block-end: 1.5px solid rgba(24, 18, 12, 0.35);
+      min-inline-size: 0;
+    }
+
+    .menu-cell:nth-child(2n) {
+      border-inline-end: none;
+    }
+
+    .menu-cell:nth-child(n+3) {
+      border-block-end: none;
+    }
+
+    .menu-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-check {
+      color: var(--print-red);
+      margin-inline-end: 0.15rem;
+    }
+
+    .menu-val {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 1.3vw + 0.25rem, 1.38rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-black);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .menu-val--red {
+      color: var(--print-red);
+    }
+
+    .menu-val--green {
+      color: var(--scallion-green-dark);
+    }
+
+    .menu-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right Panel: Interactive Comic Fried Chicken Cutlet Bag */
+    .cutlet-card {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 0.28rem 0.45rem;
+      background:
+        repeating-conic-gradient(
+          from 0deg at 50% 52%,
+          #fff5bf 0deg 10deg,
+          #ffe77a 10deg 20deg
+        );
+      cursor: pointer;
+      overflow: clip;
+      text-align: center;
+    }
+
+    .cutlet-card:hover {
+      filter: brightness(1.02);
+    }
+
+    .cutlet-btn-reset {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      place-items: center;
+      cursor: pointer;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .cutlet-scaler {
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: 112px;
+      block-size: 108px;
+      transform: scale(var(--cutlet-scale));
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cutlet-scaler {
+        transition: none;
+      }
+    }
+
+    .cutlet-svg {
+      inline-size: 100%;
+      block-size: 100%;
+      display: block;
+    }
+
+    .pepper-hint {
+      position: absolute;
+      inset-block-start: 0.3rem;
+      inset-inline-end: 0.35rem;
+      padding: 0.06rem 0.38rem;
+      background: var(--paper-warm);
+      border: 2px solid var(--ink-black);
+      border-radius: 999px;
+      box-shadow: 1.5px 1.5px 0 var(--ink-black);
+      font-size: 0.66rem;
+      font-weight: 900;
+      transform: rotate(4deg);
+      pointer-events: none;
+    }
+
+    .pepper-pop {
+      position: absolute;
+      inset-block-start: 18%;
+      inset-inline-start: 50%;
+      transform: translate(-50%, -50%) rotate(-6deg);
+      padding: 0.12rem 0.45rem;
+      background: var(--sign-yellow);
+      border: 2px solid var(--ink-black);
+      border-radius: 999px;
+      box-shadow: 2px 2px 0 var(--ink-black);
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: var(--print-red-dark);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .pepper-pop[hidden] {
+      display: none;
+    }
+
+    .cutlet-stamp {
+      position: absolute;
+      inset-block-start: 42%;
+      inset-inline-start: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      padding: 0.14rem 0.45rem;
+      background: var(--paper-warm);
+      border: 3px solid currentColor;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .cutlet-stamp[hidden] {
+      display: none;
+    }
+
+    .cutlet-stamp[data-variant="lose"] {
+      color: var(--print-red);
+    }
+
+    .cutlet-stamp[data-variant="win"] {
+      color: var(--scallion-green-dark);
+    }
+
+    .cutlet-size-label {
+      font-size: 0.65rem;
+      font-weight: 900;
+      background: rgba(255, 253, 247, 0.9);
+      padding: 0.04rem 0.42rem;
+      border: 1.5px solid var(--ink-black);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 3. Centerpiece K-Line Candlestick Chart + Crowd Prediction Control Bar */
+    .chart-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      background: var(--paper-warm);
+      overflow: clip;
+    }
+
+    .chart-zone-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 0.6rem;
+      padding: 0.26rem 0.65rem;
+      background: var(--paper-cream);
+      border-block-end: 2px solid var(--ink-black);
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+
+    .zone-labels {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .zone-pill {
+      padding: 0.05rem 0.4rem;
+      border: 1.5px solid var(--ink-black);
+      border-radius: 4px;
+      background: var(--paper-warm);
+    }
+
+    .zone-pill--future {
+      background: var(--paper-kraft);
+    }
+
+    .chart-hint {
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      inline-size: 100%;
+      block-size: 100%;
+      min-inline-size: 0;
+      min-block-size: 0;
+      display: grid;
+      place-items: center;
+      background: var(--paper-warm);
+    }
+
+    .kline-svg {
+      inline-size: 100%;
+      block-size: 100%;
+      max-block-size: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Floating Neo-Brutalist Comic Tooltip inside chart */
+    .chart-tooltip {
+      position: absolute;
+      inset-block-start: 12px;
+      inset-inline-start: 12px;
+      z-index: 4;
+      min-inline-size: 195px;
+      max-inline-size: 255px;
+      padding: 0.4rem 0.55rem;
+      background: var(--paper-warm);
+      border: 2.5px solid var(--ink-black);
+      border-radius: 8px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      font-size: 0.72rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .chart-tooltip[hidden] {
+      display: none;
+    }
+
+    .tt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-weight: 900;
+      border-block-end: 1.5px dashed rgba(24, 18, 12, 0.3);
+      padding-block-end: 0.16rem;
+      margin-block-end: 0.18rem;
+    }
+
+    .tt-ohlc {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.08rem 0.4rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      margin-block-end: 0.2rem;
+    }
+
+    .tt-probs {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding-block-start: 0.16rem;
+      border-block-start: 1.5px solid var(--ink-black);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-cutlet { color: var(--print-red); }
+    .tt-target { color: var(--scallion-green-dark); }
+
+    /* Bottom Chart Control Strip: "🗳️ 網友預測" + Forecast Slider */
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.42rem 0.7rem;
+      padding: 0.36rem 0.65rem;
+      background: var(--paper-cream);
+      border-block-start: 2.5px solid var(--ink-black);
+    }
+
+    .crowd-vote-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    .crowd-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .vote-btn-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .tactile-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.24rem;
+      padding: 0.26rem 0.62rem;
+      border: 2.5px solid var(--ink-black);
+      border-radius: 7px;
+      box-shadow: 2.5px 2.5px 0 var(--ink-black);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .tactile-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 3.5px 0 var(--ink-black);
+    }
+
+    .tactile-btn:active,
+    .tactile-btn[data-active="true"] {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0 var(--ink-black);
+    }
+
+    .tactile-btn--bull {
+      background: var(--print-red);
+      color: #ffffff;
+    }
+
+    .tactile-btn--bear {
+      background: var(--scallion-green);
+      color: #ffffff;
+    }
+
+    .tactile-btn--neutral {
+      background: var(--paper-warm);
+      color: var(--ink-black);
+      padding: 0.22rem 0.5rem;
+      font-size: 0.73rem;
+    }
+
+    .tactile-btn--yellow {
+      background: var(--sign-yellow);
+      color: var(--ink-black);
+      padding: 0.22rem 0.5rem;
+      font-size: 0.73rem;
+    }
+
+    .plus-one-pop {
+      position: absolute;
+      inset-block-start: -18px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%) rotate(-8deg);
+      padding: 0.04rem 0.34rem;
+      background: var(--sign-yellow);
+      color: var(--ink-black);
+      border: 2px solid var(--ink-black);
+      border-radius: 999px;
+      box-shadow: 1.5px 1.5px 0 var(--ink-black);
+      font-size: 0.68rem;
+      font-weight: 900;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .plus-one-pop[hidden] {
+      display: none;
+    }
+
+    /* Crowd PK Split Battle Bar */
+    .pk-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 170px;
+      max-inline-size: 270px;
+      block-size: 24px;
+      border: 2.5px solid var(--ink-black);
+      border-radius: 999px;
+      overflow: clip;
+      background: var(--scallion-green);
+      font-size: 0.7rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .pk-bull-fill {
+      block-size: 100%;
+      background: var(--print-red);
+      border-inline-end: 2px solid var(--ink-black);
+      transition: inline-size 0.25s ease;
+    }
+
+    .pk-labels {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 0.5rem;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    .forecast-tweak-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .slider-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.73rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Brand-consistent range slider per modern-web-guidance (split WebKit/Firefox pseudo-elements) */
+    input.forecast-slider[type="range"] {
+      --slider-track-size: 0.45rem;
+      --slider-thumb-size: 1.05rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: #d6c59f;
+      --slider-fill-color: var(--print-red);
+      --slider-thumb-color: var(--sign-yellow);
+      --slider-direction: to right;
+      --attr-min: -5;
+      --attr-max: 5;
+      --control-value: 0;
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 112px;
+      block-size: 1.65rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input.forecast-slider[type="range"] {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input.forecast-slider[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 1.5px solid var(--ink-black);
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+
+    input.forecast-slider[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2 - 1.5px);
+      border: 2px solid var(--ink-black);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input.forecast-slider[type="range"]::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 1.5px solid var(--ink-black);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    input.forecast-slider[type="range"]::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    input.forecast-slider[type="range"]::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid var(--ink-black);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    /* 4. Bottom 56/44 Interactive Comic Strip */
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.55rem;
+      min-inline-size: 0;
+    }
+
+    @media (min-width: 900px) {
+      .bottom-strip {
+        grid-template-columns: 56fr 44fr;
+      }
+    }
+
+    .quote-card,
+    .chicken-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.3rem 0.65rem;
+      cursor: pointer;
+    }
+
+    .quote-card {
+      background: var(--paper-warm);
+    }
+
+    .quote-card-btn,
+    .chicken-card-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      inline-size: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .quote-left {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-inline-size: 0;
+    }
+
+    .quote-pill {
+      flex: 0 0 auto;
+      padding: 0.12rem 0.45rem;
+      background: var(--print-red);
+      color: #fff;
+      border: 2px solid var(--ink-black);
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .quote-text {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--ink-black);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .click-hint-chip {
+      flex: 0 0 auto;
+      padding: 0.1rem 0.42rem;
+      background: var(--sign-yellow-soft);
+      border: 2px solid var(--ink-black);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .chicken-card {
+      background: var(--sign-yellow-soft);
+    }
+
+    .chicken-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+      min-inline-size: 0;
+    }
+
+    .chicken-title {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--ink-black);
+    }
+
+    .chicken-title strong {
+      color: var(--print-red);
+    }
+
+    .chicken-line {
+      margin: 0;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chicken-svg {
+      flex: 0 0 auto;
+      inline-size: 74px;
+      block-size: 52px;
+      display: block;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .chicken-card[data-shake="true"] .chicken-body {
+        transform-box: view-box;
+        transform-origin: 36px 52px;
+        animation: chicken-shiver 0.9s ease-in-out infinite;
+      }
+    }
+
+    @keyframes chicken-shiver {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-1px, 0.5px) rotate(-1.5deg); }
+      50% { transform: translate(1px, -0.5px) rotate(1.5deg); }
+      75% { transform: translate(-0.8px, 0) rotate(-1deg); }
+    }
+
+    /* 5. Bottom Retro Print-Red Footer */
+    .news-footer {
+      grid-area: footer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.2rem 0.75rem;
+      padding: 0.3rem 0.85rem;
+      background: var(--print-red);
+      border-block-start: 3px solid var(--ink-black);
+      color: #fffdf7;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* Accessible Focus Ring */
+    :is(button, input):focus-visible {
+      outline: 3px solid var(--ink-black);
+      outline-offset: 2px;
+    }
+
+    /* Windows High Contrast / Forced Colors fallback */
+    @media (forced-colors: active) {
+      .comic-card,
+      .tactile-btn,
+      .live-stamp,
+      .issue-tag,
+      .news-header,
+      .news-footer,
+      progress.balance-meter {
+        border: 2px solid CanvasText;
+        box-shadow: none;
+      }
+
+      progress.balance-meter::-webkit-progress-value {
+        background: Highlight;
+      }
+
+      progress.balance-meter::-moz-progress-bar {
+        background: Highlight;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-backdrop" aria-hidden="true">
+    <div class="quote-watermark">
+      <div class="watermark-row">★「五萬不是不到，只是時候未到」★「台股這什麼爛行情！」★「我是多頭大將軍」★「我知道你還有錢！」★「現在賣就輸了！」★</div>
+      <div class="watermark-row">★「年底沒有五萬點，發雞排五千份啦！」★「雞排加碼衝1萬份！」★「五萬不是不到，只是時候未到」★「台股這什麼爛行情！」★</div>
+      <div class="watermark-row">★「恐慌低點是恩惠！現在賣就輸了！」★「我是多頭大將軍」★「要準備雞排珍奶了，急徵店家名單！」★「我知道你還有錢！」★</div>
+      <div class="watermark-row">★「台股這什麼爛行情！」★「五萬不是不到，只是時候未到」★「年底沒有五萬點，發雞排五千份啦！」★「我是多頭大將軍」★</div>
+      <div class="watermark-row">★「我知道你還有錢！」★「雞排加碼衝1萬份！」★「恐慌低點是恩惠！現在賣就輸了！」★「台股這什麼爛行情！」★</div>
+      <div class="watermark-row">★「五萬不是不到，只是時候未到」★「我是多頭大將軍」★「要準備雞排珍奶了，急徵店家名單！」★「我知道你還有錢！」★</div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 1. Minimal Single-Row Newspaper Extra Header -->
+    <header class="news-header">
+      <div class="header-left">
+        <span class="live-stamp"><span class="live-dot" aria-hidden="true"></span>LIVE 號外</span>
+        <h1 class="main-title">
+          台股 <span class="title-50k">5萬點</span>／機會越來越<span class="title-red">小</span>・雞排越來越<span class="title-red">大</span>
+        </h1>
+      </div>
+      <div class="issue-tag" id="headerScheduleBadge" data-closed="false">2026/12/16｜年底倒數 10 交易日</div>
+    </header>
+
+    <!-- Stale Cache Warning (shown on network error fallback or ?stale=1) -->
+    <div class="stale-banner" id="staleBanner" role="status" hidden>
+      ⚠️ 資料可能過期（無法連線 TWSE，改顯示最後成功資料）
+    </div>
+
+    <!-- Main Single-Page Dashboard -->
+    <main class="board-main">
+      <!-- 2. Upper 3-Column Linked HUD -->
+      <section class="hud-row" aria-label="機率天秤與即時行情">
+        <!-- Balance Scale of Fate -->
+        <article class="comic-card scale-card">
+          <div class="scale-card-head">
+            <span class="scale-title-pill">⚖️ 命運天秤</span>
+            <span class="mode-badge" id="modeBadge" data-mode="live">🔴 即時實況</span>
+          </div>
+          <div class="scale-stage">
+            <div class="prob-side">
+              <span class="prob-side-label">🍗 請雞排機率</span>
+              <span class="prob-big-num prob-big-num--cutlet" id="cutletProbText">--.--%</span>
+              <span class="comic-sticker comic-sticker--warn" id="cutletSticker">🔥 錢包危!!</span>
+            </div>
+
+            <div class="scale-svg-wrap">
+              <svg class="scale-svg" viewBox="0 0 220 118" role="img" aria-labelledby="scaleSvgTitle">
+                <title id="scaleSvgTitle">請雞排機率與五萬點機率的動態平衡天秤</title>
+                <!-- Pedestal & Pillar -->
+                <path d="M 74 112 L 146 112 L 138 102 L 82 102 Z" fill="#eab308" stroke="#18120c" stroke-width="3" stroke-linejoin="round" />
+                <rect x="104" y="26" width="12" height="76" fill="#ca8a04" stroke="#18120c" stroke-width="3" />
+                <circle cx="110" cy="18" r="7" fill="#ffd426" stroke="#18120c" stroke-width="3" />
+
+                <!-- Tilting Beam -->
+                <g id="scaleBeamGroup">
+                  <line x1="36" y1="26" x2="184" y2="26" stroke="#18120c" stroke-width="6" stroke-linecap="round" />
+                  <line x1="36" y1="26" x2="184" y2="26" stroke="#ffd426" stroke-width="2.8" stroke-linecap="round" />
+                  <circle cx="110" cy="26" r="6" fill="#e11d2a" stroke="#18120c" stroke-width="2.5" />
+
+                  <!-- Left Pan (Cutlet) -->
+                  <g id="leftPanGroup">
+                    <line x1="36" y1="26" x2="18" y2="66" stroke="#18120c" stroke-width="2" />
+                    <line x1="36" y1="26" x2="54" y2="66" stroke="#18120c" stroke-width="2" />
+                    <ellipse cx="36" cy="68" rx="22" ry="6" fill="#f59e0b" stroke="#18120c" stroke-width="2.5" />
+                    <!-- Mini Crispy Cutlet Weight -->
+                    <path d="M 22 65 C 20 53 33 48 45 53 C 52 57 52 65 44 67 Z" fill="#f59e0b" stroke="#18120c" stroke-width="2.2" />
+                    <circle cx="32" cy="59" r="1.3" fill="#18120c" />
+                    <circle cx="40" cy="57" r="1.3" fill="#18120c" />
+                    <text id="leftSfx" x="6" y="45" fill="#e11d2a" font-size="11" font-weight="900">咚!!</text>
+                  </g>
+
+                  <!-- Right Pan (50k) -->
+                  <g id="rightPanGroup">
+                    <line x1="184" y1="26" x2="168" y2="62" stroke="#18120c" stroke-width="2" />
+                    <line x1="184" y1="26" x2="200" y2="62" stroke="#18120c" stroke-width="2" />
+                    <ellipse cx="184" cy="64" rx="20" ry="5.5" fill="#ffd426" stroke="#18120c" stroke-width="2.5" />
+                    <!-- Tiny 50k slip -->
+                    <rect x="172" y="45" width="24" height="15" rx="2" fill="#fffdf7" stroke="#18120c" stroke-width="2" transform="rotate(-6 184 52)" />
+                    <text x="184" y="56" text-anchor="middle" fill="#18120c" font-size="8.5" font-weight="900">5萬</text>
+                    <text id="rightSfx" x="196" y="42" fill="#57493a" font-size="10" font-weight="900">飄~</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="prob-side prob-side--right">
+              <span class="prob-side-label">📈 五萬點機率</span>
+              <span class="prob-big-num prob-big-num--target" id="targetProbText">--.--%</span>
+              <span class="comic-sticker comic-sticker--miracle" id="targetSticker">🫧 奇蹟剩一絲</span>
+            </div>
+          </div>
+          <progress class="balance-meter" id="balanceMeter" max="100" value="98.96" aria-label="請雞排機率與五萬點機率對比條"></progress>
+        </article>
+
+        <!-- Night-Market Order Slip 2x2 -->
+        <article class="comic-card menu-card" aria-label="鹽酥雞點菜單即時數字">
+          <div class="menu-cell">
+            <div class="menu-label"><span class="menu-check">☑</span>加權指數</div>
+            <div class="menu-val" id="kpiIndex">--</div>
+            <div class="menu-sub" id="kpiIndexSub">讀取 TWSE 中…</div>
+          </div>
+          <div class="menu-cell">
+            <div class="menu-label"><span class="menu-check">☑</span>距 5 萬點</div>
+            <div class="menu-val menu-val--red" id="kpiGap">--</div>
+            <div class="menu-sub" id="kpiGapSub">--</div>
+          </div>
+          <div class="menu-cell">
+            <div class="menu-label"><span class="menu-check">☑</span>剩餘交易日</div>
+            <div class="menu-val" id="kpiDays">-- 天</div>
+            <div class="menu-sub" id="kpiDaysSub">已扣 12/25 休市</div>
+          </div>
+          <div class="menu-cell">
+            <div class="menu-label"><span class="menu-check">☑</span>每天必漲</div>
+            <div class="menu-val" id="kpiDaily">--</div>
+            <div class="menu-sub" id="kpiDailySub">--</div>
+          </div>
+        </article>
+
+        <!-- Hand-Drawn Comic Chicken Cutlet Bag (click to sprinkle pepper) -->
+        <article class="comic-card cutlet-card" aria-label="會隨機率縮放的台灣香雞排插畫">
+          <button type="button" class="cutlet-btn-reset" id="cutletBagBtn" title="點我撒胡椒粉！">
+            <span class="pepper-hint">點我撒胡椒!</span>
+            <div class="cutlet-scaler" id="cutletScaler">
+              <svg class="cutlet-svg" viewBox="0 0 180 180" aria-hidden="true">
+                <defs>
+                  <pattern id="bagStripePat" width="14" height="14" patternUnits="userSpaceOnUse">
+                    <rect width="14" height="14" fill="#fffdf7" />
+                    <rect width="6" height="14" fill="#e11d2a" />
+                  </pattern>
+                </defs>
+                <!-- Steam lines -->
+                <path d="M 62 28 Q 57 18 64 10" fill="none" stroke="#a16207" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M 92 23 Q 98 13 90 5" fill="none" stroke="#a16207" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M 122 29 Q 117 19 124 11" fill="none" stroke="#a16207" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Crispy Chicken Cutlet -->
+                <path d="M 38 102 C 28 84 36 52 58 39 C 80 26 112 28 132 45 C 148 59 152 84 139 104 Z"
+                      fill="#f59e0b" stroke="#18120c" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M 50 56 Q 78 40 120 54" fill="none" stroke="#fef08a" stroke-width="4.5" stroke-linecap="round" />
+                <g fill="#18120c">
+                  <circle cx="66" cy="60" r="2" /><circle cx="88" cy="52" r="2" /><circle cx="110" cy="62" r="2.2" />
+                  <circle cx="76" cy="78" r="2" /><circle cx="102" cy="76" r="1.8" /><circle cx="124" cy="78" r="2" />
+                </g>
+                <!-- Pepper particle burst layer -->
+                <g id="pepperBurst" fill="#18120c" opacity="0">
+                  <circle cx="48" cy="40" r="2.5" /><circle cx="74" cy="30" r="2" /><circle cx="96" cy="24" r="2.6" />
+                  <circle cx="118" cy="34" r="2.2" /><circle cx="136" cy="46" r="2.4" /><circle cx="62" cy="48" r="2" />
+                </g>
+                <!-- Striped Greaseproof Paper Bag -->
+                <polygon points="34,98 146,98 136,170 44,170" fill="url(#bagStripePat)" stroke="#18120c" stroke-width="3.5" stroke-linejoin="round" />
+                <rect x="46" y="108" width="88" height="52" rx="4" fill="#fffdf7" stroke="#18120c" stroke-width="2.5" />
+                <rect x="50" y="112" width="80" height="17" fill="#e11d2a" />
+                <text x="90" y="124.5" text-anchor="middle" fill="#ffd426" font-size="11.5" font-weight="900">台灣香雞排</text>
+                <text x="90" y="140" text-anchor="middle" fill="#18120c" font-size="8.2" font-weight="900">☑不切 ☑胡椒加爆</text>
+                <text x="90" y="153" text-anchor="middle" fill="#57493a" font-size="7.5" font-weight="900">5千～1萬份預備</text>
+              </svg>
+              <div class="cutlet-stamp" id="cutletStamp" data-variant="lose" hidden>確定請客!!</div>
+            </div>
+            <span class="pepper-pop" id="pepperPop" hidden>胡椒加爆!!</span>
+            <span class="cutlet-size-label" id="cutletSizeLabel">尺寸 99.5%</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- 3. Centerpiece K-Line Chart + Crowd Prediction Controls -->
+      <section class="comic-card chart-panel" aria-label="台股紅綠K線走勢與未來預估圖">
+        <div class="chart-zone-header">
+          <div class="zone-labels">
+            <span class="zone-pill">10/01 ～ 今日 實況歷史區（紅漲綠跌）</span>
+            <span class="zone-pill zone-pill--future">明日 ～ 12/31 未來預估區</span>
+          </div>
+          <span class="chart-hint" id="chartHint">游標移至 K 棒看當日機率・點右側未來區可鎖定預估點位</span>
+        </div>
+
+        <div class="chart-canvas-wrap" id="chartWrap">
+          <svg class="kline-svg" id="klineSvg" viewBox="0 0 1120 248" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="klineTitle">
+            <title id="klineTitle">台股 2026 年 10 月至年底五萬點紅綠 K 線與預估走勢圖</title>
+            <g id="layerZones"></g>
+            <g id="layerGrid"></g>
+            <g id="layerTarget"></g>
+            <g id="layerHistory"></g>
+            <g id="layerForecast"></g>
+            <g id="layerCallouts"></g>
+            <g id="layerCrosshair"></g>
+          </svg>
+
+          <!-- Floating Comic Hover / Locked Tooltip -->
+          <div class="chart-tooltip" id="chartTooltip" hidden>
+            <div class="tt-head">
+              <span id="ttTitle">--</span>
+              <span id="ttChg">--</span>
+            </div>
+            <div class="tt-ohlc" id="ttOhlc"></div>
+            <div class="tt-probs">
+              <span class="tt-cutlet" id="ttCutlet">請雞排 --</span>
+              <span class="tt-target" id="ttTarget">五萬 --</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Chart Bar: Crowd Prediction PK + Forecast Slider -->
+        <div class="chart-controls">
+          <div class="crowd-vote-group">
+            <span class="crowd-tag">🗳️ 網友預測</span>
+            <div class="vote-btn-wrap">
+              <button type="button" class="tactile-btn tactile-btn--bull" id="bullBtn">📈 看多</button>
+              <span class="plus-one-pop" id="bullPop" hidden>+1!!</span>
+            </div>
+
+            <div class="pk-bar" aria-label="網友看多與看空投票比例">
+              <div class="pk-bull-fill" id="pkBullFill" style="inline-size: 18%;"></div>
+              <div class="pk-labels">
+                <span id="pkBullText">看多 18% (412)</span>
+                <span id="pkBearText">看空 82% (1,876)</span>
+              </div>
+            </div>
+
+            <div class="vote-btn-wrap">
+              <button type="button" class="tactile-btn tactile-btn--bear" id="bearBtn">📉 看空</button>
+              <span class="plus-one-pop" id="bearPop" hidden>+1!!</span>
+            </div>
+          </div>
+
+          <div class="forecast-tweak-group">
+            <button type="button" class="tactile-btn tactile-btn--neutral" id="resetForecastBtn" data-active="true">回到實況</button>
+            <button type="button" class="tactile-btn tactile-btn--yellow" id="miracleBtn">+3.09%/日</button>
+            <button type="button" class="tactile-btn tactile-btn--neutral" id="flatBtn">0%</button>
+            <label class="slider-label" for="dailyPctSlider">
+              <span>每日預估</span>
+              <input class="forecast-slider" type="range" id="dailyPctSlider" min="-5" max="5" step="0.1" value="0" aria-valuetext="0.0% 每日">
+              <span id="sliderPctText">0.0%</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Bottom 56/44 Interactive Comedy Strip -->
+      <section class="bottom-strip" aria-label="哲哲語錄與雞界受害者通報">
+        <!-- Minimal Quote Card (no date/source/arrows per spec; click to cycle) -->
+        <article class="comic-card quote-card">
+          <button type="button" class="quote-card-btn" id="quoteCardBtn" title="點擊切換下一則哲哲語錄">
+            <div class="quote-left">
+              <span class="quote-pill">📢 哲哲語錄</span>
+              <p class="quote-text" id="quoteText">「我是多頭大將軍！五萬不是不到，只是時候未到」</p>
+            </div>
+            <span class="click-hint-chip">點我換句!</span>
+          </button>
+        </article>
+
+        <!-- Widened Victim Chicken Card (click to cycle sign) -->
+        <article class="comic-card chicken-card" id="chickenCard" data-shake="true">
+          <button type="button" class="chicken-card-btn" id="chickenCardBtn" title="點我看看雞想說什麼">
+            <div class="chicken-text-col">
+              <p class="chicken-title" id="chickenTitle">⚠️ <strong>唯一確定的輸家：雞</strong></p>
+              <p class="chicken-line" id="chickenLine">「油鍋正在預熱…全台雞隻瑟瑟發抖中」</p>
+            </div>
+            <svg class="chicken-svg" viewBox="0 0 118 82" aria-hidden="true">
+              <g class="chicken-body">
+                <path d="M 32 64 L 30 77 M 30 77 L 24 78 M 30 77 L 35 78" stroke="#d97706" stroke-width="2.8" stroke-linecap="round" />
+                <path d="M 46 64 L 48 77 M 48 77 L 43 78 M 48 77 L 53 78" stroke="#d97706" stroke-width="2.8" stroke-linecap="round" />
+                <path d="M 30 19 C 28 10 35 9 38 14 C 41 7 48 9 46 17 C 50 13 54 17 48 21 Z" fill="#e11d2a" stroke="#18120c" stroke-width="2" />
+                <ellipse cx="39" cy="45" rx="20" ry="22" fill="#ffffff" stroke="#18120c" stroke-width="2.8" />
+                <circle cx="32" cy="36" r="5" fill="#fff" stroke="#18120c" stroke-width="2" />
+                <circle cx="46" cy="36" r="5" fill="#fff" stroke="#18120c" stroke-width="2" />
+                <circle cx="33" cy="36" r="1.8" fill="#18120c" />
+                <circle cx="47" cy="36" r="1.8" fill="#18120c" />
+                <polygon points="35,43 43,43 39,50" fill="#fbbf24" stroke="#18120c" stroke-width="2" stroke-linejoin="round" />
+                <path d="M 52 25 C 55 30 56 34 52 35 C 48 34 49 30 52 25 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.4" />
+                <line x1="84" y1="29" x2="82" y2="62" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" />
+                <rect x="55" y="7" width="58" height="22" rx="4" fill="#ffd426" stroke="#18120c" stroke-width="2.2" />
+                <text id="chickenSign" x="84" y="21.5" text-anchor="middle" fill="#18120c" font-size="9.5" font-weight="900">關我屁事!!</text>
+                <path d="M 58 45 Q 69 43 81 50" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+            </svg>
+          </button>
+        </article>
+      </section>
+    </main>
+
+    <!-- 5. Retro Print-Red Footer -->
+    <footer class="news-footer">
+      <span id="footerScheduleText">最後更新：--｜下次更新：--</span>
+      <span>資料來源：TWSE｜模型假設：無漂移・近20日σ・純娛樂用途｜非官方迷因看板・非投資建議</span>
+    </footer>
+  </div>
+
+  <script src="calc.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const C = window.CutletCalc;
+      if (!C) return;
+
+      // Public Cloudflare Worker endpoint (secrets never committed to repo)
+      const VOTES_API_URL = 'https://zhezhe-votes.chickensteak-index.workers.dev';
+      const CACHE_KEY = 'zhezhe_twse_snapshot_v1';
+      const VOTES_STORAGE_KEY = 'zhezhe_crowd_votes_v1';
+
+      // Verified public news quotes (HTTP 200 checked 2026/12/16; URLs preserved for reference)
+      const QUOTES = [
+        {
+          text: '「我是多頭大將軍！五萬不是不到，只是時候未到」',
+          date: '2026/12/08',
+          source: '聯合新聞網',
+          url: 'https://udn.com/news/story/12806/9927208'
+        },
+        {
+          text: '「台股這什麼爛行情！」',
+          date: '2026/12/11',
+          source: 'TVBS新聞網',
+          url: 'https://news.tvbs.com.tw/money/4064174'
+        },
+        {
+          text: '「年底沒有五萬點，發雞排五千份啦！」',
+          date: '2026/10/19',
+          source: 'ETtoday新聞雲',
+          url: 'https://www.ettoday.net/news/20261019/3257390.htm'
+        },
+        {
+          text: '「雞排加碼衝1萬份！」（5,000 則留言再發 5,000 份）',
+          date: '2026/10/21',
+          source: 'FTNN新聞網',
+          url: 'https://www.ftnn.com.tw/news/589007'
+        },
+        {
+          text: '「恐慌低點是恩惠！現在賣就輸了！」',
+          date: '2026/11/27',
+          source: '東森財經新聞',
+          url: 'https://fnc.ebc.net.tw/fncnews/stock/223742'
+        },
+        {
+          text: '「要準備雞排珍奶了，急徵店家名單！」',
+          date: '2026/12/07',
+          source: 'TVBS新聞網',
+          url: 'https://news.tvbs.com.tw/money/4062357'
+        },
+        {
+          text: '「我知道你還有錢！」',
+          date: '2026/08/29',
+          source: 'FTNN新聞網',
+          url: 'https://www.ftnn.com.tw/news/574435'
+        }
+      ];
+
+      const CHICKEN_SIGNS_PENDING = ['關我屁事!!', '不要看我!!', '放假也抖…'];
+      const CHICKEN_SIGNS_LOSE = ['點播涼涼!!', '快逃啊!!', '5千份起跳'];
+      const CHICKEN_SIGNS_WIN = ['我活下來了', '改吃素一天', '安全下莊!!'];
+      const PEPPER_LINES = ['胡椒加爆!!', '滋滋作響!!', '香噴噴!!', '老闆加辣!!'];
+
+      // Embedded fallback historical dataset (exact TWSE MI_5MINS_HIST 2026/09/01-2026/12/16) in case network & cache are both cold
+      const EMBEDDED_FALLBACK_HIST = [
+        ['115/09/01','46,177.11','46,948.72','46,081.11','46,948.72'],
+        ['115/09/02','46,901.32','46,946.60','46,164.72','46,164.72'],
+        ['115/09/03','46,325.48','46,517.45','45,839.36','45,857.66'],
+        ['115/09/04','45,991.28','46,620.96','45,966.86','46,551.13'],
+        ['115/09/07','46,724.00','47,429.58','46,724.00','47,326.27'],
+        ['115/09/08','47,335.24','47,578.24','47,023.73','47,105.78'],
+        ['115/09/09','47,142.74','47,548.26','47,060.78','47,183.36'],
+        ['115/09/10','47,130.96','47,130.96','46,573.47','46,940.49'],
+        ['115/09/11','46,651.21','46,651.21','45,942.44','46,184.85'],
+        ['115/09/14','46,010.74','46,050.24','45,398.43','45,862.52'],
+        ['115/09/15','45,847.27','46,009.85','45,491.97','45,511.49'],
+        ['115/09/16','45,546.56','46,077.82','45,546.56','45,848.90'],
+        ['115/09/17','45,936.11','46,874.84','45,936.11','46,288.00'],
+        ['115/09/18','46,449.56','47,180.75','46,449.56','47,180.75'],
+        ['115/09/21','47,207.30','47,750.98','47,207.30','47,718.84'],
+        ['115/09/22','47,981.04','48,601.53','47,800.17','47,800.17'],
+        ['115/09/23','47,894.77','48,341.56','47,894.77','48,157.29'],
+        ['115/09/24','48,075.39','48,117.54','47,754.72','48,024.60'],
+        ['115/09/29','47,873.89','48,045.13','47,573.09','47,631.96'],
+        ['115/09/30','47,767.49','48,379.71','47,767.49','47,940.13'],
+        ['115/10/01','47,961.98','48,353.49','47,893.42','48,353.49'],
+        ['115/10/02','48,390.65','48,491.62','48,205.81','48,475.74'],
+        ['115/10/05','48,574.95','49,770.66','48,574.95','49,712.04'],
+        ['115/10/06','49,736.37','49,968.92','49,479.69','49,822.55'],
+        ['115/10/07','49,857.32','49,966.89','49,567.52','49,806.37'],
+        ['115/10/08','49,783.06','49,783.06','49,189.77','49,313.44'],
+        ['115/10/12','49,272.08','49,412.90','48,768.82','49,301.96'],
+        ['115/10/13','49,126.27','49,126.27','48,066.36','48,341.31'],
+        ['115/10/14','48,382.64','49,059.12','48,382.64','48,625.83'],
+        ['115/10/15','48,382.75','48,382.75','46,795.38','46,969.87'],
+        ['115/10/16','46,995.03','47,520.60','46,995.03','47,111.26'],
+        ['115/10/19','46,844.64','46,844.64','46,170.00','46,822.08'],
+        ['115/10/20','46,712.57','46,967.91','46,163.03','46,292.93'],
+        ['115/10/21','46,454.33','47,254.93','46,454.33','46,887.77'],
+        ['115/10/22','46,942.75','47,332.18','46,041.43','46,041.43'],
+        ['115/10/27','46,211.20','46,585.45','45,676.67','46,096.23'],
+        ['115/10/28','46,402.79','47,060.46','46,402.79','47,035.58'],
+        ['115/10/29','47,014.87','47,015.45','46,055.07','46,368.33'],
+        ['115/10/30','46,139.79','46,139.79','44,726.26','45,211.83'],
+        ['115/11/02','45,034.53','45,156.17','44,399.10','44,920.14'],
+        ['115/11/03','44,481.59','44,614.64','43,191.58','43,307.54'],
+        ['115/11/04','43,449.45','43,741.54','41,855.82','42,948.91'],
+        ['115/11/05','42,666.13','42,873.81','41,513.57','41,574.72'],
+        ['115/11/06','38,915.76','40,435.83','37,837.05','39,701.64'],
+        ['115/11/09','40,347.28','42,349.36','40,347.28','41,661.70'],
+        ['115/11/10','42,130.33','43,135.92','41,930.03','42,711.92'],
+        ['115/11/11','43,135.76','44,257.15','42,708.05','44,257.15'],
+        ['115/11/12','44,180.46','44,525.24','42,943.50','43,091.87'],
+        ['115/11/13','43,719.75','44,489.48','43,534.12','43,675.12'],
+        ['115/11/16','43,512.42','43,512.42','41,040.08','41,040.08'],
+        ['115/11/17','40,546.64','41,533.84','39,786.45','40,092.11'],
+        ['115/11/18','40,720.09','40,938.20','39,260.99','40,194.91'],
+        ['115/11/19','40,145.73','40,315.53','38,259.70','38,426.89'],
+        ['115/11/20','37,646.13','37,646.13','35,738.68','36,033.29'],
+        ['115/11/23','35,899.48','37,108.20','35,442.41','36,811.89'],
+        ['115/11/24','39,148.91','40,180.38','39,148.91','40,122.35'],
+        ['115/11/25','39,983.91','39,983.91','36,681.90','38,195.43'],
+        ['115/11/26','38,435.99','39,459.95','38,435.99','39,151.81'],
+        ['115/11/27','39,168.57','39,495.41','38,890.53','39,308.08'],
+        ['115/11/30','39,904.07','41,208.27','39,904.07','41,119.55'],
+        ['115/12/01','41,118.57','42,291.20','41,118.57','41,540.04'],
+        ['115/12/02','42,262.38','42,655.36','40,884.15','41,252.01'],
+        ['115/12/03','41,212.15','42,212.98','41,034.21','42,043.09'],
+        ['115/12/04','42,348.64','42,466.63','40,937.90','40,963.46'],
+        ['115/12/07','40,456.67','40,456.67','38,886.28','38,886.28'],
+        ['115/12/08','38,663.35','39,253.95','38,243.98','38,976.81'],
+        ['115/12/09','38,756.66','38,967.33','38,323.20','38,633.29'],
+        ['115/12/10','39,108.59','39,600.83','38,738.29','38,880.12'],
+        ['115/12/11','37,758.85','37,758.85','36,743.82','36,814.39'],
+        ['115/12/14','37,321.96','37,811.58','36,908.37','37,028.17'],
+        ['115/12/15','36,560.97','36,694.53','35,980.87','36,102.06'],
+        ['115/12/16','35,875.92','36,947.41','34,847.88','36,866.52']
+      ];
+      const EMBEDDED_HOLIDAYS = ['2026-10-09', '2026-10-10', '2026-10-25', '2026-10-26', '2026-12-25'];
+
+      const params = new URLSearchParams(window.location.search);
+      const mockParam = params.get('mock');
+      const nowParam = params.get('now');
+      const staleParam = params.get('stale') === '1';
+
+      const $ = (id) => document.getElementById(id);
+
+      const appState = {
+        holidaysSet: new Set(EMBEDDED_HOLIDAYS),
+        historySeries: [],
+        futureDates: [],
+        liveSnapshot: null,
+        forecastCandles: [],
+        forecastMode: null, // null | 'bull' | 'bear' | 'slider' | 'point'
+        forecastDailyPct: 0,
+        lockedPoint: null,
+        hoverSource: null, // null | { kind: 'history'|'future', ... }
+        votes: { bull: 412, bear: 1876 },
+        quoteIdx: 0,
+        chickenSignIdx: 0,
+        pepperIdx: 0,
+        quotePaused: false,
+        lastUpdatedText: '',
+        chartGeom: null,
+        pollTimerId: null
+      };
+
+      function getNowDate() {
+        if (nowParam) {
+          // URLSearchParams decodes '+' as a space in '?now=2026-12-31T13:31:00+08:00'
+          const normalized = nowParam.trim().replace(/ (\d{2}:\d{2})$/, '+$1');
+          const d = new Date(normalized);
+          if (!Number.isNaN(d.getTime())) return d;
+        }
+        return new Date();
+      }
+
+      function formatTaipeiStamp(dateInput) {
+        const p = C.getTaipeiParts(dateInput);
+        const mm = String(p.month).padStart(2, '0');
+        const dd = String(p.day).padStart(2, '0');
+        const hh = String(p.hour).padStart(2, '0');
+        const min = String(p.minute).padStart(2, '0');
+        return `${p.year}/${mm}/${dd} ${hh}:${min}`;
+      }
+
+      function formatNum(n, decimals = 2) {
+        return Number(n).toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      // Sync slider CSS variables for cross-browser filled track (per slider guidance)
+      function syncSliderCssVars() {
+        const slider = $('dailyPctSlider');
+        slider.style.setProperty('--attr-min', slider.min || '-5');
+        slider.style.setProperty('--attr-max', slider.max || '5');
+        slider.style.setProperty('--control-value', slider.value);
+        const valNum = Number(slider.value);
+        const sign = valNum > 0 ? '+' : '';
+        slider.setAttribute('aria-valuetext', `${sign}${valNum.toFixed(1)}% 每日`);
+        $('sliderPctText').textContent = `${sign}${valNum.toFixed(1)}%`;
+      }
+
+      // ---------- Crowd Votes (Workers + D1 with graceful localStorage fallback) ----------
+      function loadLocalVotes() {
+        try {
+          const raw = localStorage.getItem(VOTES_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Number.isFinite(parsed.bull) && Number.isFinite(parsed.bear)) {
+              return { bull: Math.max(0, parsed.bull), bear: Math.max(0, parsed.bear) };
+            }
+          }
+        } catch {
+          // ignore localStorage failure
+        }
+        return { bull: 412, bear: 1876 };
+      }
+
+      function saveLocalVotes(votes) {
+        try {
+          localStorage.setItem(VOTES_STORAGE_KEY, JSON.stringify(votes));
+        } catch {
+          // ignore
+        }
+      }
+
+      function getVotesApiBase() {
+        const override = params.get('votesApi');
+        if (override) return override.replace(/\/+$/, '');
+        if (params.get('votes') === 'local' || params.has('mock')) return '';
+        const proto = window.location.protocol;
+        const host = window.location.hostname;
+        if (proto === 'file:' && params.get('votes') !== 'remote') return '';
+        if ((host === 'localhost' || host === '127.0.0.1') && params.get('votes') !== 'remote') return '';
+        return VOTES_API_URL;
+      }
+
+      function renderVotes() {
+        const bull = Math.max(0, Math.round(appState.votes.bull));
+        const bear = Math.max(0, Math.round(appState.votes.bear));
+        const total = bull + bear;
+        const fillPct = total === 0 ? 50 : Math.round((bull / total) * 100);
+        const bullPct = total === 0 ? 0 : fillPct;
+        const bearPct = total === 0 ? 0 : 100 - bullPct;
+        $('pkBullFill').style.inlineSize = `${fillPct}%`;
+        $('pkBullText').textContent = `看多 ${bullPct}% (${bull.toLocaleString('en-US')})`;
+        $('pkBearText').textContent = `看空 ${bearPct}% (${bear.toLocaleString('en-US')})`;
+      }
+
+      async function syncInitialVotes() {
+        appState.votes = loadLocalVotes();
+        renderVotes();
+        const apiBase = getVotesApiBase();
+        if (!apiBase) return;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2500);
+          const res = await fetch(`${apiBase}/votes`, { mode: 'cors', signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const json = await res.json();
+          if (Number.isFinite(json.bull) && Number.isFinite(json.bear)) {
+            appState.votes = {
+              bull: Math.max(0, json.bull),
+              bear: Math.max(0, json.bear)
+            };
+            saveLocalVotes(appState.votes);
+            renderVotes();
+          }
+        } catch {
+          // silently keep localStorage fallback
+        }
+      }
+
+      let popTimer = null;
+      function showPlusOne(side) {
+        const bullPop = $('bullPop');
+        const bearPop = $('bearPop');
+        bullPop.hidden = true;
+        bearPop.hidden = true;
+        const target = side === 'bull' ? bullPop : bearPop;
+        target.hidden = false;
+        if (popTimer) clearTimeout(popTimer);
+        popTimer = setTimeout(() => {
+          target.hidden = true;
+        }, 1200);
+      }
+
+      async function castVote(side) {
+        appState.votes[side] = (appState.votes[side] || 0) + 1;
+        saveLocalVotes(appState.votes);
+        renderVotes();
+        showPlusOne(side);
+
+        const apiBase = getVotesApiBase();
+        if (!apiBase) return;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2500);
+          const res = await fetch(`${apiBase}/votes`, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ side }),
+            signal: ctrl.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const json = await res.json();
+          if (Number.isFinite(json.bull) && Number.isFinite(json.bear)) {
+            appState.votes = {
+              bull: Math.max(0, json.bull),
+              bear: Math.max(0, json.bear)
+            };
+            saveLocalVotes(appState.votes);
+            renderVotes();
+          }
+        } catch {
+          // silently keep optimistic local vote
+        }
+      }
+
+      // ---------- Display HUD State ----------
+      function getActiveHudState() {
+        if (appState.hoverSource) return appState.hoverSource;
+        if (appState.lockedPoint) return appState.lockedPoint;
+        if (appState.forecastCandles.length > 0) {
+          const lastF = appState.forecastCandles[appState.forecastCandles.length - 1];
+          return {
+            kind: 'forecast',
+            modeTag:
+              appState.forecastMode === 'bull' ? '🔮 模擬預估（看多）' :
+              appState.forecastMode === 'bear' ? '🔮 模擬預估（看空）' :
+              '🔮 模擬預估',
+            spot: lastF.close,
+            indexSub: `${lastF.label} 模擬收盤`,
+            probCutlet: lastF.probCutlet,
+            prob50k: lastF.prob50k,
+            state: lastF.state,
+            remainingDays: lastF.remainingDays,
+            gapPoints: lastF.gapPoints,
+            needTotalPct: lastF.needTotalPct,
+            dailyPoints: lastF.dailyPoints,
+            dailyCompoundPct: lastF.dailyCompoundPct
+          };
+        }
+        return appState.liveSnapshot;
+      }
+
+      function renderHud() {
+        const hud = getActiveHudState();
+        if (!hud) return;
+
+        const modeEl = $('modeBadge');
+        modeEl.dataset.mode = hud.kind === 'history' ? 'history' : hud.kind === 'forecast' ? 'forecast' : 'live';
+        modeEl.textContent = hud.modeTag;
+
+        const cutletPct = C.clamp(hud.probCutlet, 0, 1) * 100;
+        const targetPct = 100 - cutletPct;
+
+        $('cutletProbText').textContent = `${cutletPct.toFixed(2)}%`;
+        $('targetProbText').textContent = `${targetPct.toFixed(2)}%`;
+        $('balanceMeter').value = Number(cutletPct.toFixed(2));
+
+        // Balance scale tilt & SFX
+        const tilt = C.calcScaleTiltDeg(hud.probCutlet, 16);
+        document.documentElement.style.setProperty('--scale-tilt', `${tilt.toFixed(2)}deg`);
+        if (hud.state === 'win') {
+          $('cutletSticker').textContent = '😮‍💨 逃過一劫';
+          $('targetSticker').textContent = '🏆 奇蹟達陣!';
+          $('leftSfx').textContent = '輕~';
+          $('rightSfx').textContent = '達陣!!';
+        } else if (hud.state === 'lose') {
+          $('cutletSticker').textContent = '💸 確定刷卡!!';
+          $('targetSticker').textContent = '🪦 明年再說';
+          $('leftSfx').textContent = '咚!!';
+          $('rightSfx').textContent = '空!';
+        } else {
+          $('cutletSticker').textContent = cutletPct >= 50 ? '🔥 錢包危!!' : '😅 壓力下降';
+          $('targetSticker').textContent = targetPct >= 50 ? '🚀 反攻有望!' : '🫧 奇蹟剩一絲';
+          $('leftSfx').textContent = cutletPct >= 50 ? '咚!!' : '晃~';
+          $('rightSfx').textContent = targetPct >= 50 ? '衝!!' : '飄~';
+        }
+
+        // Chicken cutlet scaling + rubber stamp
+        const scale = C.calcCutletScale(hud.probCutlet);
+        document.documentElement.style.setProperty('--cutlet-scale', scale.toFixed(3));
+        $('cutletSizeLabel').textContent = `尺寸 ${(scale * 100).toFixed(1)}%`;
+        const stamp = $('cutletStamp');
+        if (hud.state === 'lose') {
+          stamp.dataset.variant = 'lose';
+          stamp.textContent = '確定請客!!';
+          stamp.hidden = false;
+        } else if (hud.state === 'win') {
+          stamp.dataset.variant = 'win';
+          stamp.textContent = '省起來了!!';
+          stamp.hidden = false;
+        } else {
+          stamp.hidden = true;
+        }
+
+        // Night-market order slip 2x2 KPIs
+        $('kpiIndex').textContent = formatNum(hud.spot, 2);
+        $('kpiIndexSub').textContent = hud.indexSub;
+
+        const gapEl = $('kpiGap');
+        if (hud.state === 'win' || hud.gapPoints >= 0) {
+          const above = Math.max(0, Math.round(hud.gapPoints));
+          gapEl.textContent = `+${above.toLocaleString('en-US')} 點`;
+          gapEl.className = 'menu-val menu-val--green';
+          $('kpiGapSub').textContent = '已摸到 50,000！';
+        } else {
+          gapEl.textContent = `${Math.round(hud.gapPoints).toLocaleString('en-US')} 點`;
+          gapEl.className = 'menu-val menu-val--red';
+          $('kpiGapSub').textContent = `還需漲 +${hud.needTotalPct.toFixed(1)}%`;
+        }
+
+        $('kpiDays').textContent = `${hud.remainingDays} 天`;
+        $('kpiDaysSub').textContent = hud.remainingDays === 0 ? '2026 交易日結束' : '已扣 12/25 休市';
+
+        if (hud.state === 'win') {
+          $('kpiDaily').textContent = '0 點';
+          $('kpiDailySub').textContent = '任務提前達陣！';
+        } else if (hud.state === 'lose' || hud.remainingDays <= 0) {
+          $('kpiDaily').textContent = '已結算';
+          $('kpiDailySub').textContent = '確定發放雞排';
+        } else {
+          $('kpiDaily').textContent = `+${Math.round(hud.dailyPoints).toLocaleString('en-US')} 點`;
+          $('kpiDailySub').textContent = `複利 +${hud.dailyCompoundPct.toFixed(2)}% / 日`;
+        }
+
+        // Victim Chicken
+        const chickenCard = $('chickenCard');
+        const signs =
+          hud.state === 'win' ? CHICKEN_SIGNS_WIN :
+          hud.state === 'lose' ? CHICKEN_SIGNS_LOSE :
+          CHICKEN_SIGNS_PENDING;
+        $('chickenSign').textContent = signs[appState.chickenSignIdx % signs.length];
+        chickenCard.dataset.shake = String(hud.state !== 'win');
+        if (hud.state === 'win') {
+          $('chickenTitle').innerHTML = '🎉 <strong>大難不死的贏家：雞</strong>';
+          $('chickenLine').textContent = '「奇蹟摸到五萬點！全台雞舍改吃素慶祝一天！」';
+        } else if (hud.state === 'lose') {
+          $('chickenTitle').innerHTML = '🚨 <strong>唯一確定的輸家：雞</strong>';
+          $('chickenLine').textContent = '「5千～1萬份訂單成立！全台灣雞隻緊急避難中！」';
+        } else {
+          $('chickenTitle').innerHTML = '⚠️ <strong>唯一確定的輸家：雞</strong>';
+          $('chickenLine').textContent = '「油鍋正在預熱…全台雞隻瑟瑟發抖中」';
+        }
+      }
+
+      // ---------- K-Line Candlestick Chart Rendering ----------
+      function renderChart() {
+        const hist = appState.historySeries;
+        const futureDates = appState.futureDates;
+        const forecastCandles = appState.forecastCandles;
+        if (hist.length === 0) return;
+
+        const W = 1120;
+        const H = 248;
+        const padL = 54;
+        const padR = 20;
+        const padT = 18;
+        const padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const totalSlots = hist.length + futureDates.length;
+        const slotW = plotW / Math.max(1, totalSlots);
+        const xAtSlot = (idx) => padL + (idx + 0.5) * slotW;
+        const splitX = padL + hist.length * slotW;
+
+        let minPrice = 34000;
+        let maxPrice = 52200;
+        for (const c of hist) {
+          if (c.low < minPrice) minPrice = Math.floor((c.low - 800) / 1000) * 1000;
+          if (c.high > maxPrice) maxPrice = Math.ceil((c.high + 1000) / 1000) * 1000;
+        }
+        for (const fc of forecastCandles) {
+          if (fc.low < minPrice) minPrice = Math.floor((fc.low - 800) / 1000) * 1000;
+          if (fc.high > maxPrice) maxPrice = Math.ceil((fc.high + 1000) / 1000) * 1000;
+        }
+        if (appState.lockedPoint) {
+          if (appState.lockedPoint.spot < minPrice) minPrice = Math.floor((appState.lockedPoint.spot - 800) / 1000) * 1000;
+          if (appState.lockedPoint.spot > maxPrice) maxPrice = Math.ceil((appState.lockedPoint.spot + 1000) / 1000) * 1000;
+        }
+
+        const yAt = (price) => padT + ((maxPrice - price) / (maxPrice - minPrice)) * plotH;
+        const priceAtY = (y) => maxPrice - ((y - padT) / plotH) * (maxPrice - minPrice);
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}, text = '') => {
+          const node = document.createElementNS(svgNS, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+          if (text) node.textContent = text;
+          return node;
+        };
+
+        const layerZones = $('layerZones');
+        const layerGrid = $('layerGrid');
+        const layerTarget = $('layerTarget');
+        const layerHistory = $('layerHistory');
+        const layerForecast = $('layerForecast');
+        const layerCallouts = $('layerCallouts');
+        const layerCrosshair = $('layerCrosshair');
+
+        layerZones.innerHTML = '';
+        layerGrid.innerHTML = '';
+        layerTarget.innerHTML = '';
+        layerHistory.innerHTML = '';
+        layerForecast.innerHTML = '';
+        layerCallouts.innerHTML = '';
+        layerCrosshair.innerHTML = '';
+
+        // 1. Zones background (warm white history vs kraft paper future)
+        layerZones.appendChild(el('rect', {
+          x: padL, y: padT, width: Math.max(0, splitX - padL), height: plotH,
+          fill: '#fffdf7'
+        }));
+        if (futureDates.length > 0) {
+          layerZones.appendChild(el('rect', {
+            x: splitX, y: padT, width: Math.max(0, W - padR - splitX), height: plotH,
+            fill: '#f1e4c3', opacity: '0.68'
+          }));
+        }
+
+        // 2. Graph paper grid & axis labels
+        const step = 5000;
+        const startTick = Math.ceil(minPrice / step) * step;
+        for (let p = startTick; p <= maxPrice; p += step) {
+          const y = yAt(p);
+          layerGrid.appendChild(el('line', {
+            x1: padL, y1: y.toFixed(1), x2: W - padR, y2: y.toFixed(1),
+            stroke: p === 50000 ? 'rgba(24,18,12,0.22)' : 'rgba(24,18,12,0.1)',
+            'stroke-width': 1
+          }));
+          layerGrid.appendChild(el('text', {
+            x: padL - 7, y: (y + 3.5).toFixed(1),
+            'text-anchor': 'end',
+            fill: p === 50000 ? '#a60f19' : '#57493a',
+            'font-size': 10.5,
+            'font-weight': 900
+          }, p.toLocaleString('en-US')));
+        }
+
+        // Divider at Today + X-axis date ticks
+        layerGrid.appendChild(el('line', {
+          x1: splitX.toFixed(1), y1: padT, x2: splitX.toFixed(1), y2: H - padB,
+          stroke: '#18120c', 'stroke-width': 1.8, 'stroke-dasharray': '4 3'
+        }));
+        const lastHist = hist[hist.length - 1];
+        const todayBadgeX = Math.min(W - padR - 68, Math.max(padL, splitX - 34));
+        layerGrid.appendChild(el('rect', {
+          x: todayBadgeX.toFixed(1), y: 2, width: 68, height: 15, rx: 4,
+          fill: '#18120c'
+        }));
+        layerGrid.appendChild(el('text', {
+          x: (todayBadgeX + 34).toFixed(1), y: 12.5, 'text-anchor': 'middle',
+          fill: '#ffd426', 'font-size': 9.5, 'font-weight': 900
+        }, `今日 ${lastHist.label}`));
+
+        const xLabelsWanted = [
+          { idx: 0, text: hist[0].label },
+          { idx: hist.findIndex((c) => c.date === '2026-10-06'), text: '10/06' },
+          { idx: hist.findIndex((c) => c.date === '2026-10-19'), text: '10/19' },
+          { idx: hist.findIndex((c) => c.date === '2026-11-02'), text: '11/02' },
+          { idx: hist.findIndex((c) => c.date === '2026-11-16'), text: '11/16' },
+          { idx: hist.findIndex((c) => c.date === '2026-12-01'), text: '12/01' },
+          { idx: hist.findIndex((c) => c.date === '2026-12-11'), text: '12/11' },
+          { idx: hist.length - 1, text: lastHist.label }
+        ];
+        for (const item of xLabelsWanted) {
+          if (item.idx < 0) continue;
+          layerGrid.appendChild(el('text', {
+            x: xAtSlot(item.idx).toFixed(1), y: H - 7,
+            'text-anchor': 'middle', fill: '#57493a', 'font-size': 10, 'font-weight': 900
+          }, item.text));
+        }
+
+        // Future X-axis ticks + 12/25 holiday gap stamp
+        if (futureDates.length > 0) {
+          const dec24Idx = futureDates.indexOf('2026-12-24');
+          const dec28Idx = futureDates.indexOf('2026-12-28');
+          const dec31Idx = futureDates.indexOf('2026-12-31');
+          if (dec24Idx >= 0) {
+            layerGrid.appendChild(el('text', {
+              x: xAtSlot(hist.length + dec24Idx).toFixed(1), y: H - 7,
+              'text-anchor': 'middle', fill: '#57493a', 'font-size': 10, 'font-weight': 900
+            }, '12/24'));
+          }
+          if (dec24Idx >= 0 && dec28Idx >= 0) {
+            const hx = (xAtSlot(hist.length + dec24Idx) + xAtSlot(hist.length + dec28Idx)) / 2;
+            layerGrid.appendChild(el('line', {
+              x1: hx.toFixed(1), y1: padT, x2: hx.toFixed(1), y2: H - padB,
+              stroke: '#e11d2a', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: '0.55'
+            }));
+            layerGrid.appendChild(el('rect', {
+              x: (hx - 27).toFixed(1), y: padT + 4, width: 54, height: 15, rx: 3,
+              fill: '#fffdf7', stroke: '#e11d2a', 'stroke-width': 1.5
+            }));
+            layerGrid.appendChild(el('text', {
+              x: hx.toFixed(1), y: padT + 14.5, 'text-anchor': 'middle',
+              fill: '#e11d2a', 'font-size': 8.5, 'font-weight': 900
+            }, '12/25 休市'));
+          }
+          if (dec31Idx >= 0) {
+            layerGrid.appendChild(el('text', {
+              x: xAtSlot(hist.length + dec31Idx).toFixed(1), y: H - 7,
+              'text-anchor': 'middle', fill: '#18120c', 'font-size': 10, 'font-weight': 900
+            }, '12/31'));
+          }
+        }
+
+        // 3. 50,000 Target Dashed Line
+        const y50k = yAt(C.TARGET_INDEX);
+        layerTarget.appendChild(el('line', {
+          x1: padL, y1: y50k.toFixed(1), x2: W - padR, y2: y50k.toFixed(1),
+          stroke: '#18120c', 'stroke-width': 4, 'stroke-dasharray': '7 5'
+        }));
+        layerTarget.appendChild(el('line', {
+          x1: padL, y1: y50k.toFixed(1), x2: W - padR, y2: y50k.toFixed(1),
+          stroke: '#ffd426', 'stroke-width': 2.2, 'stroke-dasharray': '7 5'
+        }));
+        layerTarget.appendChild(el('rect', {
+          x: padL + 230, y: (y50k - 16).toFixed(1), width: 132, height: 16, rx: 4,
+          fill: '#ffd426', stroke: '#18120c', 'stroke-width': 1.8
+        }));
+        layerTarget.appendChild(el('text', {
+          x: padL + 296, y: (y50k - 4.5).toFixed(1), 'text-anchor': 'middle',
+          fill: '#18120c', 'font-size': 9.5, 'font-weight': 900
+        }, '🎯 50,000 免請雞排線'));
+
+        // Helper to draw a single Taiwan candlestick
+        const candleW = Math.max(5.5, Math.min(11, slotW * 0.64));
+        const drawCandle = (layer, slotIdx, c, isDashed) => {
+          const cx = xAtSlot(slotIdx);
+          const isUp = c.close >= c.open;
+          const color = isUp ? '#e11d2a' : '#16a34a';
+          const yHigh = yAt(c.high);
+          const yLow = yAt(c.low);
+          const yOpen = yAt(c.open);
+          const yClose = yAt(c.close);
+          const bodyTop = Math.min(yOpen, yClose);
+          const bodyH = Math.max(2.5, Math.abs(yClose - yOpen));
+
+          layer.appendChild(el('line', {
+            x1: cx.toFixed(1), y1: yHigh.toFixed(1),
+            x2: cx.toFixed(1), y2: yLow.toFixed(1),
+            stroke: '#18120c', 'stroke-width': 1.5,
+            'stroke-dasharray': isDashed ? '2 2' : 'none',
+            opacity: isDashed ? '0.7' : '1'
+          }));
+          layer.appendChild(el('rect', {
+            x: (cx - candleW / 2).toFixed(1),
+            y: bodyTop.toFixed(1),
+            width: candleW.toFixed(1),
+            height: bodyH.toFixed(1),
+            rx: 1,
+            fill: color,
+            'fill-opacity': isDashed ? '0.52' : '1',
+            stroke: '#18120c',
+            'stroke-width': 1.2,
+            'stroke-dasharray': isDashed ? '3 2' : 'none'
+          }));
+        };
+
+        // 4. Historical Taiwan K-line Candlesticks
+        hist.forEach((c, idx) => drawCandle(layerHistory, idx, c, false));
+
+        // 5. Projected Forecast K-lines or Locked Point Path
+        if (forecastCandles.length > 0) {
+          forecastCandles.forEach((fc, idx) => {
+            drawCandle(layerForecast, hist.length + idx, fc, true);
+          });
+        } else if (appState.lockedPoint) {
+          const lp = appState.lockedPoint;
+          const lpIdx = futureDates.indexOf(lp.date);
+          if (lpIdx >= 0) {
+            const xStart = xAtSlot(hist.length - 1);
+            const yStart = yAt(lastHist.close);
+            const xEnd = xAtSlot(hist.length + lpIdx);
+            const yEnd = yAt(lp.spot);
+            const col = lp.spot >= lastHist.close ? '#e11d2a' : '#16a34a';
+            layerForecast.appendChild(el('line', {
+              x1: xStart.toFixed(1), y1: yStart.toFixed(1),
+              x2: xEnd.toFixed(1), y2: yEnd.toFixed(1),
+              stroke: col, 'stroke-width': 2.8, 'stroke-dasharray': '5 4'
+            }));
+            layerForecast.appendChild(el('circle', {
+              cx: xEnd.toFixed(1), cy: yEnd.toFixed(1), r: 5.5,
+              fill: '#ffd426', stroke: '#18120c', 'stroke-width': 2
+            }));
+          }
+        }
+
+        // 6. Non-overlapping Comic Event Callout Bubbles
+        const drawCallout = (idx, useHigh, boxX, boxY, boxW, text, bg, fg) => {
+          if (idx < 0 || idx >= hist.length) return;
+          const pt = hist[idx];
+          const px = xAtSlot(idx);
+          const py = yAt(useHigh ? pt.high : pt.close);
+          const ax = boxX + boxW / 2;
+          const ay = boxY + 9;
+          layerCallouts.appendChild(el('line', {
+            x1: px.toFixed(1), y1: py.toFixed(1),
+            x2: ax.toFixed(1), y2: ay.toFixed(1),
+            stroke: '#18120c', 'stroke-width': 1.4, 'stroke-dasharray': '2 2'
+          }));
+          layerCallouts.appendChild(el('circle', {
+            cx: px.toFixed(1), cy: py.toFixed(1), r: 3.8,
+            fill: '#ffd426', stroke: '#18120c', 'stroke-width': 1.5
+          }));
+          layerCallouts.appendChild(el('rect', {
+            x: boxX + 2, y: boxY + 2, width: boxW, height: 19, rx: 5, fill: '#18120c'
+          }));
+          layerCallouts.appendChild(el('rect', {
+            x: boxX, y: boxY, width: boxW, height: 19, rx: 5,
+            fill: bg, stroke: '#18120c', 'stroke-width': 1.8
+          }));
+          layerCallouts.appendChild(el('text', {
+            x: boxX + boxW / 2, y: boxY + 13, 'text-anchor': 'middle',
+            fill: fg, 'font-size': 9.8, 'font-weight': 900
+          }, text));
+        };
+
+        const idx1006 = hist.findIndex((c) => c.date === '2026-10-06');
+        const idx1019 = hist.findIndex((c) => c.date === '2026-10-19');
+        const idx1211 = hist.findIndex((c) => c.date === '2026-12-11');
+
+        drawCallout(idx1006, true, padL + 8, 96, 134, '10/06 49,968 (差31點😭)', '#ffd426', '#18120c');
+        drawCallout(idx1019, false, padL + 160, 148, 108, '10/19 立誓發5千份', '#e11d2a', '#ffffff');
+        drawCallout(idx1211, false, splitX - 165, 86, 126, '12/11 什麼爛行情!', '#18120c', '#ffd426');
+
+        // 7. Interactive Hover Crosshair Elements
+        const crossV = el('line', {
+          x1: 0, y1: padT, x2: 0, y2: H - padB,
+          stroke: '#18120c', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', visibility: 'hidden'
+        });
+        const crossH = el('line', {
+          x1: padL, y1: 0, x2: W - padR, y2: 0,
+          stroke: '#18120c', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', visibility: 'hidden'
+        });
+        const previewLine = el('line', {
+          x1: 0, y1: 0, x2: 0, y2: 0,
+          stroke: '#e11d2a', 'stroke-width': 2.2, 'stroke-dasharray': '5 4', visibility: 'hidden'
+        });
+        const hoverDot = el('circle', {
+          cx: 0, cy: 0, r: 5, fill: '#ffd426', stroke: '#18120c', 'stroke-width': 2, visibility: 'hidden'
+        });
+        layerCrosshair.appendChild(previewLine);
+        layerCrosshair.appendChild(crossV);
+        layerCrosshair.appendChild(crossH);
+        layerCrosshair.appendChild(hoverDot);
+
+        appState.chartGeom = {
+          W, H, padL, padR, padT, padB, plotW, plotH, slotW, totalSlots,
+          xAtSlot, yAt, priceAtY, crossV, crossH, previewLine, hoverDot
+        };
+      }
+
+      function positionTooltip(svgX, svgY) {
+        const wrap = $('chartWrap');
+        const svgEl = $('klineSvg');
+        const tip = $('chartTooltip');
+        const g = appState.chartGeom;
+        if (!g) return;
+        const wrapRect = wrap.getBoundingClientRect();
+        const svgRect = svgEl.getBoundingClientRect();
+        if (!svgRect.width || !svgRect.height) return;
+
+        const px = (svgRect.left - wrapRect.left) + (svgX / g.W) * svgRect.width;
+        const py = (svgRect.top - wrapRect.top) + (svgY / g.H) * svgRect.height;
+        const tipW = tip.offsetWidth || 220;
+        const tipH = tip.offsetHeight || 88;
+        const placeLeft = px + 18 + tipW > wrapRect.width;
+        const left = placeLeft ? Math.max(8, px - tipW - 14) : px + 14;
+        const top = Math.max(6, Math.min(wrapRect.height - tipH - 6, py - tipH / 2));
+        tip.style.insetInlineStart = `${left.toFixed(0)}px`;
+        tip.style.insetBlockStart = `${top.toFixed(0)}px`;
+      }
+
+      function handleChartPointer(clientX, clientY, isClick) {
+        const g = appState.chartGeom;
+        const hist = appState.historySeries;
+        const futureDates = appState.futureDates;
+        if (!g || hist.length === 0) return;
+
+        const svgEl = $('klineSvg');
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const svgX = ((clientX - rect.left) / rect.width) * g.W;
+        const svgY = ((clientY - rect.top) / rect.height) * g.H;
+
+        const rawIdx = Math.floor((svgX - g.padL) / g.slotW);
+        const slotIdx = Math.max(0, Math.min(g.totalSlots - 1, rawIdx));
+        const cx = g.xAtSlot(slotIdx);
+
+        if (slotIdx < hist.length) {
+          // Hover historical candle
+          if (isClick) return;
+          const c = hist[slotIdx];
+          const cy = g.yAt(c.close);
+          g.crossV.setAttribute('x1', cx.toFixed(1));
+          g.crossV.setAttribute('x2', cx.toFixed(1));
+          g.crossV.setAttribute('visibility', 'visible');
+          g.crossH.setAttribute('y1', cy.toFixed(1));
+          g.crossH.setAttribute('y2', cy.toFixed(1));
+          g.crossH.setAttribute('visibility', 'visible');
+          g.hoverDot.setAttribute('cx', cx.toFixed(1));
+          g.hoverDot.setAttribute('cy', cy.toFixed(1));
+          g.hoverDot.setAttribute('visibility', 'visible');
+          g.previewLine.setAttribute('visibility', 'hidden');
+
+          $('ttTitle').textContent = `📅 ${c.date} 歷史回顧`;
+          const sign = c.chgPct >= 0 ? '+' : '';
+          $('ttChg').textContent = `${sign}${c.chgPct.toFixed(2)}%`;
+          $('ttChg').style.color = c.chgPct >= 0 ? '#e11d2a' : '#16a34a';
+          $('ttOhlc').innerHTML =
+            `<span>開 ${formatNum(c.open, 0)}</span><span>高 ${formatNum(c.high, 0)}</span>` +
+            `<span>低 ${formatNum(c.low, 0)}</span><span>收 ${formatNum(c.close, 0)}</span>`;
+          $('ttCutlet').textContent = `請雞排 ${(c.probCutlet * 100).toFixed(2)}%`;
+          $('ttTarget').textContent = `五萬 ${(c.prob50k * 100).toFixed(2)}%`;
+          $('chartTooltip').hidden = false;
+          positionTooltip(cx, cy);
+
+          appState.hoverSource = {
+            kind: 'history',
+            modeTag: `📅 歷史回顧 ${c.label}`,
+            spot: c.close,
+            indexSub: `${c.label} 歷史收盤（TWSE）`,
+            probCutlet: c.probCutlet,
+            prob50k: c.prob50k,
+            state: c.state,
+            remainingDays: c.remainingDays,
+            gapPoints: c.gapPoints,
+            needTotalPct: c.needTotalPct,
+            dailyPoints: c.dailyPoints,
+            dailyCompoundPct: c.dailyCompoundPct
+          };
+          renderHud();
+        } else if (futureDates.length > 0) {
+          // Hover or click future forecast zone
+          const fIdx = slotIdx - hist.length;
+          const targetDate = futureDates[fIdx];
+          const clampedY = C.clamp(svgY, g.padT + 4, g.padT + g.plotH - 4);
+          const targetPrice = Math.round(g.priceAtY(clampedY));
+          const lastHist = hist[hist.length - 1];
+          const fc = C.calcPointForecast(
+            targetDate,
+            targetPrice,
+            lastHist.sigma20,
+            appState.holidaysSet,
+            lastHist.touchedSoFar
+          );
+
+          g.crossV.setAttribute('x1', cx.toFixed(1));
+          g.crossV.setAttribute('x2', cx.toFixed(1));
+          g.crossV.setAttribute('visibility', 'visible');
+          g.crossH.setAttribute('y1', clampedY.toFixed(1));
+          g.crossH.setAttribute('y2', clampedY.toFixed(1));
+          g.crossH.setAttribute('visibility', 'visible');
+          g.hoverDot.setAttribute('cx', cx.toFixed(1));
+          g.hoverDot.setAttribute('cy', clampedY.toFixed(1));
+          g.hoverDot.setAttribute('visibility', 'visible');
+          g.previewLine.setAttribute('x1', g.xAtSlot(hist.length - 1).toFixed(1));
+          g.previewLine.setAttribute('y1', g.yAt(lastHist.close).toFixed(1));
+          g.previewLine.setAttribute('x2', cx.toFixed(1));
+          g.previewLine.setAttribute('y2', clampedY.toFixed(1));
+          g.previewLine.setAttribute('stroke', targetPrice >= lastHist.close ? '#e11d2a' : '#16a34a');
+          g.previewLine.setAttribute('visibility', 'visible');
+
+          const pctVsToday = ((targetPrice - lastHist.close) / lastHist.close) * 100;
+          const pSign = pctVsToday >= 0 ? '+' : '';
+          $('ttTitle').textContent = `🔮 預估 ${fc.label}`;
+          $('ttChg').textContent = `${formatNum(targetPrice, 0)} (${pSign}${pctVsToday.toFixed(1)}%)`;
+          $('ttChg').style.color = pctVsToday >= 0 ? '#e11d2a' : '#16a34a';
+          $('ttOhlc').innerHTML =
+            `<span>距五萬 ${fc.gapPoints >= 0 ? '+' : ''}${Math.round(fc.gapPoints).toLocaleString('en-US')}</span>` +
+            `<span>剩 ${fc.remainingDays} 交易日</span>`;
+          $('ttCutlet').textContent = `請雞排 ${(fc.probCutlet * 100).toFixed(2)}%`;
+          $('ttTarget').textContent = `五萬 ${(fc.prob50k * 100).toFixed(2)}%`;
+          $('chartTooltip').hidden = false;
+          positionTooltip(cx, clampedY);
+
+          const pointState = {
+            kind: 'forecast',
+            modeTag: `🔮 預估 ${fc.label}`,
+            date: targetDate,
+            spot: targetPrice,
+            indexSub: `${fc.label} 假設點位`,
+            probCutlet: fc.probCutlet,
+            prob50k: fc.prob50k,
+            state: fc.state,
+            remainingDays: fc.remainingDays,
+            gapPoints: fc.gapPoints,
+            needTotalPct: fc.needTotalPct,
+            dailyPoints: fc.dailyPoints,
+            dailyCompoundPct: fc.dailyCompoundPct
+          };
+
+          if (isClick) {
+            if (appState.lockedPoint && appState.lockedPoint.date === targetDate) {
+              appState.lockedPoint = null;
+              appState.forecastMode = null;
+            } else {
+              appState.forecastCandles = [];
+              appState.forecastMode = 'point';
+              appState.lockedPoint = pointState;
+              appState.hoverSource = null;
+            }
+            updateActiveForecastButtons();
+            renderChart();
+            renderHud();
+          } else {
+            appState.hoverSource = pointState;
+            renderHud();
+          }
+        }
+      }
+
+      function clearChartHover() {
+        appState.hoverSource = null;
+        $('chartTooltip').hidden = true;
+        if (appState.chartGeom) {
+          appState.chartGeom.crossV.setAttribute('visibility', 'hidden');
+          appState.chartGeom.crossH.setAttribute('visibility', 'hidden');
+          appState.chartGeom.hoverDot.setAttribute('visibility', 'hidden');
+          appState.chartGeom.previewLine.setAttribute('visibility', 'hidden');
+        }
+        renderHud();
+      }
+
+      function updateActiveForecastButtons() {
+        $('resetForecastBtn').dataset.active = String(appState.forecastMode === null);
+        $('bullBtn').dataset.active = String(appState.forecastMode === 'bull');
+        $('bearBtn').dataset.active = String(appState.forecastMode === 'bear');
+        $('miracleBtn').dataset.active = String(appState.forecastMode === 'miracle');
+        $('flatBtn').dataset.active = String(appState.forecastMode === 'flat');
+      }
+
+      function applyDailyForecast(dailyPct, modeName) {
+        const hist = appState.historySeries;
+        if (hist.length === 0) return;
+        const lastHist = hist[hist.length - 1];
+        appState.lockedPoint = null;
+        appState.hoverSource = null;
+        appState.forecastMode = modeName;
+        appState.forecastDailyPct = dailyPct;
+        $('dailyPctSlider').value = String(C.clamp(dailyPct, -5, 5));
+        syncSliderCssVars();
+
+        const proj = C.projectDailyPath(
+          lastHist.close,
+          dailyPct,
+          appState.futureDates,
+          lastHist.sigma20,
+          appState.holidaysSet,
+          lastHist.touchedSoFar
+        );
+        appState.forecastCandles = proj.candles;
+        updateActiveForecastButtons();
+        renderChart();
+        renderHud();
+      }
+
+      function resetToLive() {
+        appState.forecastCandles = [];
+        appState.forecastMode = null;
+        appState.lockedPoint = null;
+        appState.hoverSource = null;
+        appState.forecastDailyPct = 0;
+        $('dailyPctSlider').value = '0';
+        syncSliderCssVars();
+        updateActiveForecastButtons();
+        clearChartHover();
+        renderChart();
+        renderHud();
+      }
+
+      // ---------- Data Loading (Mock & Live TWSE) ----------
+      function buildLiveSnapshotFromSeries(hist, nowDate, isMockLabel) {
+        const last = hist[hist.length - 1];
+        const remDays = C.calcRemainingTradingDays(nowDate, appState.holidaysSet);
+        const touched = last.touchedSoFar;
+        const parts = C.getTaipeiParts(nowDate);
+        const expired = parts.dateIso >= C.DEADLINE_ISO && !touched && remDays <= 0;
+        const probs = C.calcTouchProbability(last.close, last.sigma20, remDays, C.TARGET_INDEX, touched, expired);
+        const need = C.calcGapAndDailyNeed(last.close, remDays, C.TARGET_INDEX);
+
+        return {
+          kind: 'live',
+          modeTag: isMockLabel || '🔴 即時實況',
+          spot: last.close,
+          indexSub: last.lastTime ? `盤中即時 (${last.lastTime.slice(0, 5)})` : `${last.label} 收盤（TWSE）`,
+          probCutlet: probs.probCutlet,
+          prob50k: probs.prob50k,
+          state: probs.state,
+          remainingDays: remDays,
+          gapPoints: need.gapPoints,
+          needTotalPct: need.needTotalPct,
+          dailyPoints: need.dailyPoints,
+          dailyCompoundPct: need.dailyCompoundPct
+        };
+      }
+
+      function applyDataset(rawHistRows, holidayIsoList, intradayCandle, nowDate, isMockLabel) {
+        appState.holidaysSet = new Set(holidayIsoList);
+        let candles = C.parseHistCandles(rawHistRows);
+
+        if (intradayCandle && candles.length > 0) {
+          const lastIdx = candles.length - 1;
+          if (candles[lastIdx].date === intradayCandle.date) {
+            candles[lastIdx] = intradayCandle;
+          } else if (intradayCandle.date > candles[lastIdx].date) {
+            candles.push(intradayCandle);
+          }
+        }
+
+        const hist = C.calcHistorySeries(candles, appState.holidaysSet, '2026-10-01');
+        appState.historySeries = hist;
+        const lastHistDate = hist.length > 0 ? hist[hist.length - 1].date : '2026-12-16';
+        appState.futureDates = C.listTradingDays(lastHistDate, C.DEADLINE_ISO, appState.holidaysSet);
+        appState.liveSnapshot = buildLiveSnapshotFromSeries(hist, nowDate, isMockLabel);
+
+        renderScheduleAndFooter(nowDate);
+        renderChart();
+        renderHud();
+      }
+
+      function renderScheduleAndFooter(nowDate) {
+        const nextUp = C.getNextUpdateTime(nowDate, appState.holidaysSet);
+        const remDays = C.calcRemainingTradingDays(nowDate, appState.holidaysSet);
+        const parts = C.getTaipeiParts(nowDate);
+        const todayStr = `${parts.year}/${String(parts.month).padStart(2, '0')}/${String(parts.day).padStart(2, '0')}`;
+
+        const badge = $('headerScheduleBadge');
+        badge.dataset.closed = String(nextUp.isClosed);
+        if (nextUp.isClosed) {
+          badge.textContent = `${todayStr}｜${nextUp.reason}｜倒數 ${remDays} 交易日`;
+        } else {
+          badge.textContent = `${todayStr}｜年底倒數 ${remDays} 交易日`;
+        }
+
+        const lastStr = appState.lastUpdatedText || formatTaipeiStamp(nowDate);
+        $('footerScheduleText').textContent =
+          `最後更新：${lastStr}（台北）｜下次更新：${nextUp.display}（${nextUp.reason}）`;
+      }
+
+      async function fetchTwseJson(url) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function loadData(isPollOnly) {
+        const nowDate = getNowDate();
+
+        if (mockParam === 'win' || mockParam === 'lose' || mockParam === 'pending') {
+          const mockRows = EMBEDDED_FALLBACK_HIST.map((r) => [...r]);
+          if (mockParam === 'win') {
+            mockRows.push(['115/12/29', '49,210.00', '50,245.10', '49,105.00', '50,128.40']);
+          } else if (mockParam === 'lose') {
+            mockRows.push(['115/12/31', '36,750.00', '37,180.00', '36,610.00', '36,912.40']);
+          }
+          const mockNow =
+            mockParam === 'win' ? new Date('2026-12-29T11:15:00+08:00') :
+            mockParam === 'lose' ? new Date('2026-12-31T14:00:00+08:00') :
+            nowDate;
+          appState.lastUpdatedText = formatTaipeiStamp(mockNow);
+          applyDataset(mockRows, EMBEDDED_HOLIDAYS, null, mockNow, `🧪 模擬 ${mockParam}`);
+          if (staleParam) {
+            $('staleBanner').textContent = `⚠️ 資料可能過期（最後成功時間：${appState.lastUpdatedText}）`;
+            $('staleBanner').hidden = false;
+          }
+          return;
+        }
+
+        const parts = C.getTaipeiParts(nowDate);
+        const yyyymmdd = `${parts.year}${String(parts.month).padStart(2, '0')}${String(parts.day).padStart(2, '0')}`;
+
+        try {
+          let rawHistRows = EMBEDDED_FALLBACK_HIST;
+          let holidayIsoList = EMBEDDED_HOLIDAYS;
+
+          if (!isPollOnly || !appState.liveSnapshot) {
+            const months = ['20260901', '20261001', '20261101', '20261201'];
+            const [histList, holRes] = await Promise.all([
+              Promise.all(
+                months.map((m) =>
+                  fetchTwseJson(`https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=${m}&response=json`)
+                )
+              ),
+              fetchTwseJson('https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?date=20260101&response=json')
+            ]);
+            const merged = [];
+            for (const item of histList) {
+              if (item && Array.isArray(item.data)) merged.push(...item.data);
+            }
+            if (merged.length > 0) rawHistRows = merged;
+            if (holRes && Array.isArray(holRes.data)) {
+              holidayIsoList = Array.from(C.parseHolidaySchedule(holRes.data));
+            }
+          } else {
+            rawHistRows = appState._cachedRawHist || EMBEDDED_FALLBACK_HIST;
+            holidayIsoList = Array.from(appState.holidaysSet);
+          }
+
+          let intradayCandle = null;
+          try {
+            const idxRes = await fetchTwseJson(
+              `https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_INDEX?date=${yyyymmdd}&response=json`
+            );
+            if (idxRes && idxRes.stat === 'OK' && Array.isArray(idxRes.data) && idxRes.data.length > 0) {
+              intradayCandle = C.buildIntradayCandle(parts.dateIso, idxRes.data);
+            }
+          } catch {
+            // MI_5MINS_INDEX may have no data before market open or on holidays; fallback cleanly
+          }
+
+          appState._cachedRawHist = rawHistRows;
+          appState.lastUpdatedText = formatTaipeiStamp(nowDate);
+          if (staleParam) {
+            $('staleBanner').textContent = `⚠️ 資料可能過期（最後成功時間：${appState.lastUpdatedText}）`;
+            $('staleBanner').hidden = false;
+          } else {
+            $('staleBanner').hidden = true;
+          }
+
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({
+              rawHistRows,
+              holidayIsoList,
+              intradayCandle,
+              savedAt: appState.lastUpdatedText
+            }));
+          } catch {
+            // ignore storage quota errors
+          }
+
+          applyDataset(rawHistRows, holidayIsoList, intradayCandle, nowDate, null);
+        } catch {
+          // Graceful fallback to cached snapshot or embedded verified fallback
+          let fallback = null;
+          try {
+            const raw = localStorage.getItem(CACHE_KEY);
+            if (raw) fallback = JSON.parse(raw);
+          } catch {
+            // ignore
+          }
+          if (fallback && Array.isArray(fallback.rawHistRows)) {
+            appState.lastUpdatedText = fallback.savedAt || '快取';
+            $('staleBanner').textContent = `⚠️ 資料可能過期（TWSE 連線失敗，顯示最後成功：${appState.lastUpdatedText}）`;
+            $('staleBanner').hidden = false;
+            applyDataset(fallback.rawHistRows, fallback.holidayIsoList || EMBEDDED_HOLIDAYS, fallback.intradayCandle || null, nowDate, null);
+          } else {
+            appState.lastUpdatedText = '2026/12/16 14:00 (內建備援)';
+            $('staleBanner').textContent = `⚠️ 資料可能過期（TWSE 連線失敗，顯示最後成功：${appState.lastUpdatedText}）`;
+            $('staleBanner').hidden = false;
+            applyDataset(EMBEDDED_FALLBACK_HIST, EMBEDDED_HOLIDAYS, null, nowDate, null);
+          }
+        }
+      }
+
+      function scheduleNextPoll() {
+        if (appState.pollTimerId) clearTimeout(appState.pollTimerId);
+        if (mockParam || nowParam) return;
+        const nextUp = C.getNextUpdateTime(new Date(), appState.holidaysSet);
+        const waitMs = Math.min(nextUp.delayMs, 2147483647);
+        appState.pollTimerId = setTimeout(async () => {
+          await loadData(true);
+          scheduleNextPoll();
+        }, waitMs);
+      }
+
+      // ---------- Quote Carousel & Playful Interactions ----------
+      function renderQuote(idx) {
+        appState.quoteIdx = (idx + QUOTES.length) % QUOTES.length;
+        const q = QUOTES[appState.quoteIdx];
+        $('quoteText').textContent = q.text;
+      }
+
+      let pepperTimer = null;
+      function triggerPepperSprinkle() {
+        const pop = $('pepperPop');
+        const burst = $('pepperBurst');
+        appState.pepperIdx = (appState.pepperIdx + 1) % PEPPER_LINES.length;
+        pop.textContent = PEPPER_LINES[appState.pepperIdx];
+        pop.hidden = false;
+        burst.setAttribute('opacity', '1');
+        if (pepperTimer) clearTimeout(pepperTimer);
+        pepperTimer = setTimeout(() => {
+          pop.hidden = true;
+          burst.setAttribute('opacity', '0');
+        }, 1000);
+      }
+
+      // ---------- Bind UI Events ----------
+      $('bullBtn').addEventListener('click', () => {
+        castVote('bull');
+        applyDailyForecast(3.09, 'bull');
+      });
+
+      $('bearBtn').addEventListener('click', () => {
+        castVote('bear');
+        applyDailyForecast(-2.0, 'bear');
+      });
+
+      $('resetForecastBtn').addEventListener('click', resetToLive);
+      $('miracleBtn').addEventListener('click', () => applyDailyForecast(3.09, 'miracle'));
+      $('flatBtn').addEventListener('click', () => applyDailyForecast(0, 'flat'));
+
+      $('dailyPctSlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        applyDailyForecast(val, 'slider');
+      });
+
+      $('cutletBagBtn').addEventListener('click', triggerPepperSprinkle);
+      $('quoteCardBtn').addEventListener('click', () => renderQuote(appState.quoteIdx + 1));
+      $('chickenCardBtn').addEventListener('click', () => {
+        appState.chickenSignIdx += 1;
+        renderHud();
+      });
+
+      const quoteBtn = $('quoteCardBtn');
+      quoteBtn.addEventListener('mouseenter', () => { appState.quotePaused = true; });
+      quoteBtn.addEventListener('mouseleave', () => { appState.quotePaused = false; });
+      quoteBtn.addEventListener('focusin', () => { appState.quotePaused = true; });
+      quoteBtn.addEventListener('focusout', () => { appState.quotePaused = false; });
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      setInterval(() => {
+        if (appState.quotePaused || reducedMotion.matches) return;
+        renderQuote(appState.quoteIdx + 1);
+      }, 6000);
+
+      const svgEl = $('klineSvg');
+      svgEl.addEventListener('mousemove', (e) => handleChartPointer(e.clientX, e.clientY, false));
+      svgEl.addEventListener('click', (e) => handleChartPointer(e.clientX, e.clientY, true));
+      svgEl.addEventListener('mouseleave', clearChartHover);
+
+      // Initialize
+      syncSliderCssVars();
+      renderQuote(0);
+      syncInitialVotes();
+      loadData(false).then(scheduleNextPoll);
+    })();
+  </script>
+</body>
+</html>

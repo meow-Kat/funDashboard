@@ -1,0 +1,9 @@
+# Lessons
+
+- 2026-12-16 | ui-style | user-correction | Plain dark data-dashboard look was rejected; user wants loud ad/infomercial style (dark bg, red ribbon, huge outlined white type with yellow/red keywords, 哲哲 quotes as background texture) | plan rev4 + UI draft v2
+- 2026-12-16 | scope-creep | user-correction | Added a third party (巴逆逆 counter-bet) the user never asked for; keep panels to what was requested (請雞排機率 + 五萬點機率) | plan rev3
+- 2026-12-16 | ui-style | user-correction | Split ad-poster mockup rejected as primary layout; user wants a single-page index-driven layout centered on a Taiwan-color K-line candlestick chart (red up, green down) with hover daily probability and interactive forecasting while keeping comedic flavor | plan rev6
+- 2026-12-16 | ui-style | user-correction | Ad-style draft v2 (dark bg, red ribbon, outlined type, drawn cutlet) still not the wanted style; draft deleted. Ask for concrete style references before drawing another full draft | plan rev5
+- 2026-12-16 | ui-style | user-correction | Dark crimson/black + neon-gold theme rejected; user selected Style 1+2 mashup: bright warm Taiwanese night-market menu paper + Neo-Brutalist pop-comic newspaper extra (cream/kraft bg, bold black borders, hard shadows, halftone dots, comic SFX) | plan rev9 + concept v5
+- 2026-12-16 | ui-style | user-correction | Removed header pills (ribbon, status badge, top disclaimer, pause-motion button) and quote date/source/arrows to declutter 1+2 layout; turned bullish/bearish buttons into interactive crowd-prediction (網友預測) PK voting with playful click interactions | plan rev10 + concept v6
+- 2026-12-16 | verifier-blocked-data-and-coverage | verifier-fail | Embedded fallback rows had invented OHLC values, live Worker vote sync added hardcoded baseline offsets, ?mock=win had header/KPI day mismatch, future point re-click did not unlock, and browser test omitted A5 screenshots and parts of A3 | none
