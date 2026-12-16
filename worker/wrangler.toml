@@ -3,9 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-ALLOWED_ORIGINS = "https://kevincheng6.github.io,http://localhost:8000,http://127.0.0.1:8000"
+ALLOWED_ORIGINS = "https://meow-kat.github.io,http://localhost:8000,http://127.0.0.1:8000"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "zhezhe-votes"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "871e7f95-83a6-4e38-bc0b-2fe43569c65a"

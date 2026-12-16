@@ -15,6 +15,6 @@
 - Independent read-only `verifier` (Round 2): `PASS` across all A1–A6 criteria; secret scan clean.
 
 ### Pending User Actions
-- Preview local `index.html` in browser.
-- Provide empty GitHub repository URL (`origin`) to push `main` and enable GitHub Pages.
-- Optional: Run the 4 `wrangler` commands in `worker/` to activate live cross-user Cloudflare D1 voting.
+- Preview local `index.html` in browser. (Done; pushed to `https://github.com/meow-Kat/funDashboard` on `main`.)
+- Deployed Cloudflare Worker + D1 backend (`zhezhe-votes` -> `https://zhezhe-votes.chickensteak-index.workers.dev`) and updated `ALLOWED_ORIGINS` in [worker/wrangler.toml](../worker/wrangler.toml) for `https://meow-kat.github.io`; verified live `OPTIONS 204` CORS, `GET`/`POST 200`, and reset D1 counts cleanly to `{ "bull": 0, "bear": 0 }`.
+- Pending: Save GitHub Pages settings (`main` / `/ (root)`) to publish `https://meow-kat.github.io/funDashboard/`.

@@ -12,4 +12,4 @@ npx wrangler d1 execute zhezhe-votes --remote --file=schema.sql
 npx wrangler deploy
 ```
 
-Note: Update `ALLOWED_ORIGINS` in `wrangler.toml` if your GitHub Pages origin differs from `https://kevincheng6.github.io`.
+Note: Update `ALLOWED_ORIGINS` in `wrangler.toml` if your GitHub Pages origin differs from `https://meow-kat.github.io`.
